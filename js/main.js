@@ -135,3 +135,12 @@ if (links.length) {
   }), { rootMargin: '-45% 0px -50%' });
   links.forEach(a => io.observe(document.getElementById(a.hash.slice(1))));
 }
+
+// Project cards lean toward the pointer
+if (!still && matchMedia('(hover: hover)').matches) document.querySelectorAll('.tile').forEach(t => {
+  t.addEventListener('pointermove', ev => {
+    const r = t.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+    t.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 9}deg)`;
+  });
+  t.addEventListener('pointerleave', () => t.style.transform = '');
+});

@@ -125,3 +125,55 @@ document.querySelectorAll('.slider').forEach(el => {
   el.querySelector('.reset').addEventListener('click', () => { cells.forEach(c => c.value = 3.8); update(); });
   update();
 })();
+
+// DC to AC converter: a square wave smoothed by a filter, drawn like an oscilloscope
+(() => {
+  const el = document.getElementById('scope'), cv = el.querySelector('canvas'), c = cv.getContext('2d');
+  const [hz, filter] = el.querySelectorAll('input'), out = el.querySelector('.status');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let phase = 0, on = false, last = 0;
+  const amp = n => 1 / n / (1 + filter.value / 100 * 9 * (n - 1) / 2);
+  function draw() {
+    const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = '#050b08'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#173524'; c.lineWidth = 1; c.beginPath();
+    for (let i = 1; i < 10; i++) { c.moveTo(W * i / 10, 0); c.lineTo(W * i / 10, H); } for (let i = 1; i < 6; i++) { c.moveTo(0, H * i / 6); c.lineTo(W, H * i / 6); } c.stroke();
+    c.strokeStyle = '#7dffae'; c.shadowColor = '#3cff88'; c.shadowBlur = 8; c.lineWidth = 2.5; c.beginPath();
+    for (let x = 0; x <= W; x += 1.5) { const t = x / W * .06 * hz.value * 2 * Math.PI + phase; let y = 0; for (let n = 1; n < 40; n += 2) y += Math.sin(n * t) * amp(n); x ? c.lineTo(x, H / 2 - y * H * .36) : c.moveTo(x, H / 2 - y * H * .36); }
+    c.stroke(); c.shadowBlur = 0;
+  }
+  function text() {
+    let s = 0; for (let n = 3; n < 400; n += 2) s += amp(n) ** 2;
+    const thd = Math.sqrt(s) * 100;
+    hz.nextElementSibling.value = hz.value + ' Hz'; filter.nextElementSibling.value = filter.value + '%';
+    out.textContent = `${thd > 30 ? 'Square wave' : thd > 6 ? 'Getting smoother' : 'Close to a clean sine wave'}. Distortion ${thd.toFixed(0)}%.`;
+    draw();
+  }
+  const loop = t => { if (!on) return; phase += Math.min(50, t - last) * .0035; last = t; draw(); requestAnimationFrame(loop); };
+  new IntersectionObserver(([en]) => { const go = en.isIntersecting && !calm; if (go && !on) { on = true; last = performance.now(); requestAnimationFrame(loop); } on = go; }).observe(cv);
+  el.addEventListener('input', text); new ResizeObserver(draw).observe(cv); text();
+})();
+
+// Transmission line: find a fault from when its pulse reaches each end
+(() => {
+  const el = document.getElementById('line'), km = el.querySelector('input'), out = el.querySelector('.status'), go = el.querySelector('.reset');
+  const bolt = el.querySelector('.bolt'), a = el.querySelector('.wa'), b = el.querySelector('.wb'), V = 294; // km per millisecond, about 98% of light speed
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let run = 0;
+  const place = () => { run++; km.nextElementSibling.value = km.value + ' km'; bolt.style.left = km.value + '%'; a.style.opacity = b.style.opacity = 0; go.disabled = false; out.textContent = 'Place the fault, then trigger it.'; };
+  km.addEventListener('input', place);
+  go.addEventListener('click', () => {
+    const me = ++run, f = +km.value, ta = f / V * 1000, tb = (100 - f) / V * 1000, t0 = performance.now(), slow = 22; // slow = km per 0.4 s on screen
+    const done = () => { go.disabled = false; out.textContent = `The pulse reached A in ${ta.toFixed(0)} µs and B in ${tb.toFixed(0)} µs, so the fault is ${((100 + V * (ta - tb) / 1000) / 2).toFixed(0)} km from A.`; };
+    if (calm) return done();
+    go.disabled = true; out.textContent = 'Listening at both ends…';
+    requestAnimationFrame(function step(t) {
+      if (me !== run) return; const d = Math.max(0, t - t0) / 1000 * slow * 2.4, l = Math.max(0, f - d), r = Math.min(100, f + d);
+      a.style.left = l + '%'; b.style.left = r + '%'; a.style.opacity = l > 0 ? 1 : 0; b.style.opacity = r < 100 ? 1 : 0;
+      el.querySelector('.ea').classList.toggle('hit', l === 0); el.querySelector('.eb').classList.toggle('hit', r === 100);
+      l > 0 || r < 100 ? requestAnimationFrame(step) : done();
+    });
+  });
+  place();
+})();
