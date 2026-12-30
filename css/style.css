@@ -194,3 +194,17 @@ figure:target .shot{outline:3px solid var(--accent)}
  .controls{gap:4px;padding-inline:12px}.controls [data-hold]{width:48px;height:48px}.dots button{padding:4px 7px;font-size:.9375rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Logos */
+.logo{position:relative;display:grid;place-items:center;width:72px;height:72px;flex:none;background:#fff;color:#4a5963;border-radius:6px;box-shadow:0 0 0 1px var(--line);font-size:.9375rem;font-weight:700;overflow:hidden}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;background:#fff}
+.rows li{grid-template-columns:72px minmax(0,1fr) auto;gap:4px 20px;align-items:center}
+.info .logo{margin-bottom:18px}
+.stops .logo{width:96px;height:96px}.stops .logo img{width:100%;height:100%;border-radius:0}
+.chips{gap:12px 20px}
+.chips li{display:inline-flex;align-items:center;gap:8px}
+.chips img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
+.profs{display:grid;gap:10px;margin-top:20px}.profs.row{display:flex;flex-wrap:wrap;gap:14px 28px}
+.prof{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.prof svg{width:22px;height:22px;fill:currentColor;flex:none}
+@media (max-width:520px){.rows li{grid-template-columns:60px minmax(0,1fr);gap:2px 16px;align-items:start}.rows .logo{width:60px;height:60px;grid-row:span 2}.rows .when{grid-column:2}}
