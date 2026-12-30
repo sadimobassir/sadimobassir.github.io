@@ -13,7 +13,7 @@ document.querySelectorAll('.shot').forEach(a => {
   a.addEventListener('click', ev => {
     if (ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
-    set = [...document.querySelectorAll(`.shot[data-group="${a.dataset.group}"]`)];
+    set = [...document.querySelectorAll('.shot')].filter(s => s.dataset.group === a.dataset.group && !s.closest('[hidden]'));
     viewer.querySelectorAll('[data-go]').forEach(b => b.hidden = set.length < 2);
     show(set.indexOf(a));
     viewer.showModal();
@@ -48,3 +48,88 @@ document.querySelectorAll('[data-video]').forEach(a => {
   });
 });
 document.querySelectorAll('.video img').forEach(i => i.addEventListener('error', () => i.remove()));
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Hero: rotating typed words, and a light on the portrait that follows the pointer
+const typed = document.getElementById('typed');
+if (typed && !still) {
+  const words = typed.dataset.words.split('|');
+  let w = 0, n = words[0].length, dir = -1;
+  const tick = () => {
+    n += dir;
+    typed.textContent = words[w].slice(0, n);
+    let wait = dir > 0 ? 65 : 32;
+    if (n === 0) { w = (w + 1) % words.length; dir = 1; wait = 250; }
+    else if (n === words[w].length) { dir = -1; wait = 2000; }
+    setTimeout(tick, wait);
+  };
+  setTimeout(tick, 2000);
+}
+const hero = document.querySelector('.hero'), lit = document.querySelector('.lit');
+if (lit && matchMedia('(hover: hover)').matches) hero.addEventListener('pointermove', ev => {
+  const r = lit.getBoundingClientRect();
+  lit.style.setProperty('--x', ev.clientX - r.left + 'px');
+  lit.style.setProperty('--y', ev.clientY - r.top + 'px');
+});
+
+// Citation numbers come live from the Google Sheet; the page keeps 169 if it can't be reached.
+const metrics = document.querySelector('.metrics');
+if (metrics) {
+  const count = (el, to) => {
+    if (still) return void (el.textContent = to);
+    const t0 = performance.now();
+    requestAnimationFrame(function f(t) {
+      const p = Math.min(1, Math.max(0, (t - t0) / 1100));
+      el.textContent = Math.round(to * (1 - (1 - p) ** 3));
+      if (p < 1) requestAnimationFrame(f);
+    });
+  };
+  const values = fetch(metrics.dataset.sheet).then(r => r.ok ? r.text() : '').then(t => t.split('\n')[0].split(',').map(s => parseInt(s.replace(/"/g, '')))).catch(() => []);
+  new IntersectionObserver(async ([en], io) => {
+    if (!en.isIntersecting) return;
+    io.disconnect();
+    const row = await values;
+    metrics.querySelectorAll('[data-metric]').forEach(el => {
+      const n = row[el.dataset.metric] || parseInt(el.textContent);
+      if (n) { el.parentElement.hidden = false; count(el, n); }
+    });
+  }).observe(metrics);
+}
+
+// Skills: show where each one was used
+const used = document.getElementById('used');
+document.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-use]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  used.replaceChildren(b.textContent + ': ');
+  b.dataset.use.split('|').forEach((l, i) => {
+    const [href, text] = l.split('>');
+    const a = Object.assign(document.createElement('a'), { href, textContent: text });
+    used.append(i ? ', ' : '', a);
+  });
+}));
+
+// Certificate search
+const q = document.getElementById('q');
+if (q) {
+  q.closest('.find').hidden = false;
+  const items = [...document.querySelectorAll('.certs figure')], out = document.getElementById('count');
+  const run = () => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    items.forEach(f => f.hidden = !words.every(w => f.textContent.toLowerCase().includes(w)));
+    document.querySelectorAll('.certgroup').forEach(g => g.hidden = !g.querySelector('figure:not([hidden])'));
+    const n = items.filter(f => f.isConnected && !f.hidden).length;
+    out.textContent = q.value ? (n ? `${n} found` : 'No match. Try a shorter word.') : '';
+  };
+  q.addEventListener('input', run);
+}
+
+// Highlight the section being read in the menu
+const links = [...document.querySelectorAll('.top nav a[href^="index.html#"]')].filter(a => document.getElementById(a.hash.slice(1)));
+if (links.length) {
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    const a = links.find(l => l.hash === '#' + en.target.id);
+    en.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  }), { rootMargin: '-45% 0px -50%' });
+  links.forEach(a => io.observe(document.getElementById(a.hash.slice(1))));
+}
