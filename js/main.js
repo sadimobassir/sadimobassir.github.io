@@ -73,7 +73,7 @@ if (lit && matchMedia('(hover: hover)').matches) hero.addEventListener('pointerm
   lit.style.setProperty('--y', ev.clientY - r.top + 'px');
 });
 
-// Citation numbers come live from the Google Sheet; the page keeps 169 if it can't be reached.
+// Citation numbers come live from the Google Sheet; the page keeps its own number if the sheet is older or can't be reached.
 const metrics = document.querySelector('.metrics');
 if (metrics) {
   const count = (el, to) => {
@@ -89,7 +89,9 @@ if (metrics) {
   new IntersectionObserver(async ([en], io) => {
     if (!en.isIntersecting) return;
     io.disconnect();
-    const row = await values;
+    let row = await values;
+    // Ignore the sheet while it is behind the number written in index.html (taken from Google Scholar).
+    if (!(row[1] >= parseInt(metrics.querySelector('[data-metric="1"]').textContent))) row = [];
     metrics.querySelectorAll('[data-metric]').forEach(el => {
       const n = row[el.dataset.metric] || parseInt(el.textContent);
       if (n) { el.parentElement.hidden = false; count(el, n); }
