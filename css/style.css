@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .drive+section{border-top:0}
 .drivehead{padding-top:36px}
 .drivehead p{color:#f3dcc4;margin-top:6px}
-#mars{display:block;width:100%;height:600px;cursor:pointer;touch-action:pan-y}
+#mars{display:block;width:100%;height:650px;cursor:pointer;touch-action:pan-y}
 .stops{padding:0;list-style:none}
 .drive:not(.live) #mars{display:none}
 .drive:not(.live) .stops{display:grid;gap:20px;padding-block:24px 48px}

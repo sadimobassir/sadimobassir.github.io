@@ -112,7 +112,7 @@
     c.textAlign = 'center';
     posts.forEach((p, i) => {
       const sx = p * k - cam(), sy = ground(p); if (sx < -90 || sx > W + 90) return;
-      const on = i === current, h = 122 * k;
+      const on = i === current, h = 150 * k;
       c.strokeStyle = '#f3dcc4'; c.lineWidth = 4; c.beginPath(); c.moveTo(sx, sy + 6); c.lineTo(sx, sy - h); c.stroke();
       box(sx - 38, sy - h - 30, 76, 36, 4, on ? '#fff' : '#f3dcc4');
       c.fillStyle = '#2a1512'; c.font = `700 ${on ? 22 : 19}px Archivo, Arial`; c.fillText(stops[i].dataset.year, sx, sy - h - 5);
