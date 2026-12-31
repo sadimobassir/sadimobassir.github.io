@@ -273,7 +273,8 @@ document.querySelectorAll('.slider').forEach(el => {
 
 // AI agent concept: scripted replies built from the simulated dashboard readings
 (() => {
-  const dash = document.getElementById('dash'), el = document.getElementById('agent'), log = el.querySelector('.log'), form = el.querySelector('form'), box = form.querySelector('input'), sub = el.querySelector('.bar span');
+  const dash = document.getElementById('dash'), el = document.getElementById('agent'), log = el.querySelector('.log'), form = el.querySelector('form'), box = form.querySelector('input'), sub = el.querySelector('.pack span'), ok = el.querySelector('.pack b');
+  let run = 0;
   const add = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; log.append(p); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight; return p; };
   function reply(q) {
     const s = dash.state(), hi = Math.max(...s.v), lo = Math.min(...s.v), gap = Math.round((hi - lo) * 1000), weak = s.v.indexOf(lo) + 1, t = q.toLowerCase(), has = r => r.test(t);
@@ -287,12 +288,13 @@ document.querySelectorAll('.slider').forEach(el => {
     return 'This preview can answer questions about charge, voltage, temperature, cells, faults and balancing.';
   }
   function ask(q) {
-    add('me', q); const p = add('bot', '…');
+    add('me', q); const p = add('bot', '…'), id = run;
     setTimeout(() => {
+      if (id !== run) return;
       const a = reply(q); p.textContent = a.text || a;
       if (a.act) {
         const row = document.createElement('div'); row.className = 'ok';
-        [['Approve', true], ['Cancel', false]].forEach(([n, yes]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { row.remove(); if (yes) dash.balance(); add('bot', yes ? 'Balancing is on. Watch the cell difference fall in the dashboard.' : 'Okay, nothing was changed.'); box.focus({ preventScroll: true }); }; row.append(b); });
+        [['APPROVE', true], ['CANCEL', false]].forEach(([n, yes]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { row.remove(); if (yes) dash.balance(); add('bot', yes ? 'Balancing is on. Watch the cell difference fall in the dashboard.' : 'Okay, nothing was changed.'); box.focus({ preventScroll: true }); }; row.append(b); });
         log.append(row);
       }
       log.scrollTop = log.scrollHeight;
@@ -300,6 +302,12 @@ document.querySelectorAll('.slider').forEach(el => {
   }
   el.querySelector('.asks').addEventListener('click', e => { if (e.target.matches('button')) ask(e.target.textContent); });
   form.addEventListener('submit', e => { e.preventDefault(); const q = box.value.trim(); if (q) { box.value = ''; ask(q); } });
-  const top = () => { sub.textContent = dash.state().v.length + 'S pack, simulated'; }; top(); dash.addEventListener('click', top);
-  add('bot', 'Hi. Ask me about this battery, or tap a question below.');
+  const top = () => {
+    const s = dash.state(), bad = s.trip || Math.max(...s.v) > 4.2 || Math.min(...s.v) < 3;
+    const a = `${s.v.length}S pack, simulated, ${s.soc}%`, b = bad ? 'FAULT' : 'ALL OK';
+    if (sub.textContent !== a) sub.textContent = a; if (ok.textContent !== b) { ok.textContent = b; ok.parentNode.classList.toggle('bad', bad); }
+  };
+  const start = () => { run++; log.textContent = ''; add('bot', 'Hi. Ask me about this battery, or tap a question below.'); };
+  el.querySelector('.new').addEventListener('click', start);
+  top(); start(); new MutationObserver(top).observe(dash, { subtree: true, childList: true, characterData: true });
 })();
