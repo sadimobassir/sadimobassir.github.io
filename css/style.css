@@ -297,3 +297,50 @@ figure:target .shot{outline:3px solid var(--accent)}
 @media (max-width:860px){.cvbox{grid-template-columns:minmax(0,1fr)}.cv{max-width:360px;height:440px}.stops .logo.omi{width:112px;height:64px}.stops .logo.omi img{padding:8px}}
 @media (max-width:520px){.idgrid{grid-template-columns:minmax(0,1fr)}.panel{gap:10px;padding:12px;bottom:14px}.panel button{width:42px;height:42px}}
 @media (min-width:861px){.world .stops li{background:rgb(20 10 8/.78);padding:12px 16px 12px 12px;border-radius:6px;width:max-content;max-width:480px}.touring .drivehead{visibility:hidden}}
+
+/* Interactive backgrounds */
+#pads{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero{position:relative}
+#board{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative}
+.hero .lit{mix-blend-mode:lighten}
+.belt{position:relative;background:#05080c;color:#fff;overflow:hidden;padding:0;border:0}
+.belt canvas{position:absolute;inset:0;width:100%;height:100%}
+.belt .wrap{position:relative;min-height:min(82vh,700px);display:flex;flex-direction:column;justify-content:center;padding-block:56px;pointer-events:none}
+.belt .wrap>*{max-width:470px}.belt a,.belt button{pointer-events:auto}
+.belt h1{font-size:clamp(2.75rem,6vw,4.75rem)}
+.belt+section{border-top:0}
+.orbit p{display:grid;gap:4px;margin-top:28px;min-height:5.6em;align-content:start}
+.orbit strong{font-size:1.75rem;font-stretch:90%;line-height:1.2;color:#ffd257}
+.orbit span{font-size:1.125rem;line-height:1.45}
+.orbit .actions{margin-top:12px}
+.spark{position:fixed;z-index:50;width:7px;height:7px;background:#d0894f;border-radius:2px;pointer-events:none}
+
+/* Buttons fill from the point you enter */
+.btn,.filters button,.demo .reset{position:relative;overflow:hidden;isolation:isolate;transition:translate .25s ease-out,color .2s,border-color .2s}
+button.btn{border:0}
+.btn::before,.filters button::before,.demo .reset::before{content:"";position:absolute;z-index:-1;left:var(--px,50%);top:var(--py,50%);width:0;aspect-ratio:1;border-radius:50%;background:var(--fill,#74c4df);transform:translate(-50%,-50%);transition:width .4s ease-out}
+.btn:active,.filters button:active{scale:.96}
+@media (hover:hover){
+ .btn:hover::before,.filters button:hover::before,.demo .reset:hover::before{width:560px}
+ .btn:hover{color:#06202a}.hero .btn:not(.ghost):hover,.belt .btn:not(.ghost):hover{background:#fff}
+ .solid:hover,.line:hover{--fill:var(--accent);color:var(--bg)}.solid:hover{background:var(--ink)}.line:hover{background:none}
+ .filters button:hover,.filters [aria-pressed=true]:hover{--fill:var(--accent);color:var(--bg)}
+ .demo .reset:not(:disabled):hover{color:#06202a}
+}
+/* Rows and results respond too */
+.rows li,.results li{position:relative}
+.rows li::before,.results li::before{content:"";position:absolute;inset:-10px -14px;border-radius:6px;background:var(--mat);opacity:0;transition:opacity .2s;z-index:-1}
+.rows li,.results li{isolation:isolate}
+.results li.on::before{opacity:1}
+.rows .logo{transition:transform .25s ease-out}
+@media (hover:hover){.rows li:hover::before,.results li:hover::before{opacity:1}.rows li:hover .logo{transform:scale(1.08) rotate(-3deg)}}
+.results a{font-weight:500}
+#kinds{margin:0 0 28px}
+.certs .shot{position:relative;transition:transform .2s ease-out}
+.certs .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgb(255 255 255/.5),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
+@media (hover:hover){.certs .shot:hover::after{opacity:1}}
+#sensor{margin-top:40px}
+#sensor canvas{display:block;width:100%;height:230px;margin-top:16px;cursor:ew-resize;touch-action:pan-y}
+@media (max-width:860px){.belt .wrap{min-height:0;justify-content:flex-end;padding-block:calc(54vw + 24px) 44px}.belt .wrap>*{max-width:none}}
+.hero .ghost,.belt .ghost{background:#000}
