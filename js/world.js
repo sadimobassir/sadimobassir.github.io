@@ -41,8 +41,8 @@ for (let i = 0; i < dome.attributes.position.count; i++) {
 dome.setAttribute('color', new T.Float32BufferAttribute(dc, 3));
 const sky = new T.Mesh(dome, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false }));
 scene.add(sky);
-const disc = new T.Mesh(new T.CircleGeometry(11, 32), new T.MeshBasicMaterial({ color: '#fff3df', fog: false }));
-disc.position.set(290, 120, -230); sky.add(disc);
+const disc = new T.Mesh(new T.SphereGeometry(11, 24, 16), new T.MeshBasicMaterial({ color: '#fff3df', fog: false }));
+disc.position.set(-270, 150, 220); sky.add(disc);
 const sp = []; for (let i = 0; i < 700; i++) { const a = rand() * 6.28, y = .08 + rand() * .9, r = Math.sqrt(1 - y * y); sp.push(Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400); }
 const stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(sp, 3)), new T.PointsMaterial({ color: '#fff', size: 1.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0 }));
 sky.add(stars);
@@ -80,7 +80,6 @@ const white = mat('#e8edf0'), dark = mat('#1b272f'), steel = mat('#8b979e', { me
 const box = (w, h, d, m, x, y, z, p = body) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z, p);
 const rod = (a, b, r, m, p = body) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), o = mesh(new T.CylinderGeometry(r, r, A.distanceTo(B), 8), m, 0, 0, 0, p); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); return o; };
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
-const name = tex(256, 64, (g, w, h) => { g.fillStyle = '#e8edf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#13202c'; g.font = '800 44px Archivo, Arial'; g.textAlign = 'center'; g.fillText('MUSAFIR', w / 2, 48); });
 // Modelled on Musafir 4.0: steel frame, orange fittings, front arm, black science box, tall mast, rear sampler
 const orange = mat('#ee7a1c'), black = mat('#17191b', { roughness: .55 }), rim = mat('#2c3134'), yellow = mat('#f2c81e');
 const cyl = (r, h, m, x, y, z, p = body, n = 16) => mesh(new T.CylinderGeometry(r, r, h, n), m, x, y, z, p);
@@ -91,16 +90,13 @@ const cyl = (r, h, m, x, y, z, p = body, n = 16) => mesh(new T.CylinderGeometry(
 });
 box(1.7, .08, .16, steel, 0, 1.06, -1.02); box(1.7, .08, .16, steel, 0, 1.06, 1.02); box(1.3, .05, 2, steel, 0, 1.0, 0);
 rod([-1.1, 1.14, .15], [1.1, 1.14, .15], .05, steel); // bar differential
-box(1.02, .5, 1.1, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.42, .2); box(1.06, .07, 1.14, black, 0, 1.69, .2); // electric box
-[-1, 1].forEach(s => {
-  box(.03, .3, .34, orange, s * .52, 1.4, -.12); box(.03, .3, .3, orange, s * .52, 1.4, .54);
-  for (let i = 0; i < 3; i++) rod([s * .53, 1.42, -.2 + i * .1], [s * .66, 1.12, .05 + i * .14], .018, i % 2 ? black : steel);
-  const p = mesh(new T.PlaneGeometry(.58, .145), new T.MeshStandardMaterial({ map: name }), s * .455, 2.06, .6, body); p.rotation.y = s * Math.PI / 2;
-});
-const sci = mesh(new T.CylinderGeometry(.62, .62, .66, 6), black, 0, 2.05, .6, body); sci.scale.set(.82, 1, 1); // science box
-mesh(new T.SphereGeometry(.22, 16, 8, 0, 6.3, 0, 1.4), black, 0, 2.42, .6, body).scale.y = .7; cyl(.27, .05, steel, 0, 2.4, .6);
-box(.1, .5, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .23, 2.05, 1.09).rotation.y = .6;
-const plate = mesh(new T.PlaneGeometry(.9, .22), new T.MeshStandardMaterial({ map: name }), -.03, 1.43, .757, body);
+// Electric box on the left, taller science box beside it on the right
+box(.44, .46, 1, mat('#c9cfd2', { metalness: .35, roughness: .45 }), -.29, 1.26, .15); box(.47, .05, 1.03, black, -.29, 1.51, .15);
+box(.02, .26, .3, orange, -.52, 1.24, -.15); box(.02, .26, .26, orange, -.52, 1.24, .45);
+for (let i = 0; i < 3; i++) rod([-.53, 1.26, -.22 + i * .1], [-.68, 1.12, .02 + i * .12], .016, i % 2 ? black : steel);
+box(.44, .72, .74, black, .26, 1.39, .4); // science box
+mesh(new T.SphereGeometry(.17, 16, 8, 0, 6.3, 0, 1.4), black, .26, 1.77, .4, body).scale.y = .7; cyl(.2, .04, steel, .26, 1.77, .4);
+box(.08, .44, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .13, 1.42, .78);
 // Mast with radio, antennas and FPV camera
 const MX = .62, MZ = 1.08; rod([MX, 1.0, MZ], [MX, 3.6, MZ], .055, steel); rod([MX, 3.6, MZ], [MX, 4.85, MZ], .075, steel); cyl(.09, .06, steel, MX, 4.86, MZ);
 [1.35, 2.0, 2.75, 3.42].forEach(h => cyl(.08, .09, yellow, MX, h, MZ)); cyl(.11, .5, black, MX, 3.25, MZ);
@@ -127,6 +123,9 @@ cable([[.16, 0, 0], [.2, -.5, -.55], [.2, -1.25, -.85], [.14, -1.3, -1.1], [.1, 
 box(.24, .1, .5, steel, -.1, 1.06, 1.35); const drill = new T.Group(); drill.position.set(-.1, 0, 1.82); body.add(drill);
 [[-.32, -.16], [.32, -.16], [-.32, .16], [.32, .16]].forEach(([a, c]) => { cyl(.03, 1.45, steel, a, 1.0, c, drill, 10); cyl(.05, .14, copper, a, 1.42, c, drill, 10); }); [.38, .78, 1.6].forEach(h => box(.8, .05, .46, steel, 0, h, 0, drill));
 const bit = new T.Group(); drill.add(bit); cyl(.045, 1.5, black, 0, 1.15, 0, bit, 10); box(.2, .22, .2, steel, 0, 1.95, 0, bit); mesh(new T.ConeGeometry(.08, .26, 10).rotateX(Math.PI), steel, 0, .32, 0, bit);
+// The rover's own ERC 2023 number plate
+const erc = new T.TextureLoader().load('images/logos/musafir-plate.jpg'); erc.colorSpace = T.SRGBColorSpace; erc.anisotropy = 8;
+box(.66, .6, .025, black, 0, 1.17, .205, drill); mesh(new T.PlaneGeometry(.64, .58), new T.MeshStandardMaterial({ map: erc, roughness: .6, emissive: '#fff', emissiveMap: erc, emissiveIntensity: .25 }), 0, 1.17, .22, drill).castShadow = false;
 // Knobbly wheels
 const wheels = [], tyre = new T.CylinderGeometry(.53, .53, .42, 28).rotateZ(Math.PI / 2), lug = new T.BoxGeometry(.12, .09, .1);
 [[-1.15, -1.05], [1.15, -1.05], [-1.15, 1.05], [1.15, 1.05]].forEach(([wx, wz]) => {
@@ -193,8 +192,8 @@ const PARTS = [
   ['Robotic arm', 'Five degrees of freedom, driven by three linear actuators.', upper, [0, 1.4, -.1], 1.9, 5.2],
   ['Gripper', 'A custom linear gripper with a 3D-printed claw, moved by a ball screw.', hand, [0, -.4, 0], 2.3, 4],
   ['Turning base', 'A worm gearbox swings the whole arm through 360 degrees.', body, [0, 1.25, -.78], 2.2, 4],
-  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [.5, 1.42, .2], 1.5, 4.2],
-  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [0, 2.3, .6], 1.2, 4.6],
+  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [-.52, 1.3, .15], -1.4, 4.2],
+  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [.3, 1.75, .4], 1.1, 4.4],
   ['Radio', 'A MikroTik RBMetal link for wireless control data and video.', body, [MX, 4.6, MZ], .9, 5],
   ['FPV camera', 'Live video for the driver.', fpv, [0, 0, -.2], 2.5, 3.6],
   ['Depth camera', 'An Intel RealSense D435 that maps the ground ahead in 3D.', body, [-.2, .86, -1.18], 2.9, 3.6],
@@ -202,7 +201,7 @@ const PARTS = [
   ['Bar differential', 'Works with the rocker suspension as the wheels ride over uneven ground.', body, [.95, 1.12, .15], 1.4, 4],
   ['Chassis', 'Stainless steel, built for heavy loads.', body, [.8, 1.06, -.55], 1.8, 4.6],
   ['Wheels', 'Four custom wheels with 3D-printed rims for a steadier ride.', rover, [1.4, .57, -1.05], 1.8, 4],
-  ['Deep sampler', 'Moves straight down to place tools and collect samples.', drill, [0, 1.2, .2], .35, 4.4]
+  ['Deep sampler', 'Moves straight down to place tools and collect samples.', drill, [0, 1.55, .2], .35, 4.4]
 ];
 let part = -1; const pv = new T.Vector3(), partPos = p => p[2].localToWorld(pv.set(...p[3]));
 const partBtn = el('button', '', 'Rover parts'); hud.insertBefore(partBtn, nightBtn); partBtn.setAttribute('aria-pressed', 'false');
@@ -306,7 +305,7 @@ function pose(dt) {
 
 function view(dt) {
   if (begun && !dragging && Math.abs(speed) > 2) { look *= Math.exp(-dt * 1.3); lift *= Math.exp(-dt * 1.3); }
-  let a = (begun ? yaw : yaw + 1.75 + Math.sin(clock * .16) * .45) + look, dist = begun ? (small ? 12.5 : 11) : (small ? 12 : 9.6), up = (begun ? 5 : 3.1) + lift;
+  let a = (begun ? yaw : yaw - 1.45 + Math.sin(clock * .16) * .6) + look, dist = begun ? (small ? 12.5 : 11) : (small ? 12 : 9.6), up = (begun ? 5 : 3.1) + lift;
   let focus = null; if (part >= 0) { const p = PARTS[part]; focus = partPos(p).clone(); a = yaw + p[4] + look; dist = p[5] * (small ? 1.35 : 1); up = focus.y - rover.position.y + .9 + lift; }
   const want = new T.Vector3((focus ? focus.x : x) + Math.sin(a) * dist, 0, (focus ? focus.z : z) + Math.cos(a) * dist); want.y = Math.max(rover.position.y + up, height(want.x, want.z) + 1.2);
   const aim = focus ? focus.clone().setY(focus.y - .45) : new T.Vector3(x - Math.sin(a) * 3, rover.position.y + (begun ? 2 : 1.3), z - Math.cos(a) * 3), k = snap ? 1 : 1 - Math.exp(-dt * 4.2);
@@ -316,7 +315,7 @@ function view(dt) {
   night = mix(night, nightOn ? 1 : 0, 1 - Math.exp(-dt * 2.2));
   scene.fog.color.copy(DAY).lerp(NIGHT, night); sky.material.color.setScalar(1).lerp(new T.Color(.035, .045, .1), night); disc.visible = night < .5; stars.material.opacity = night;
   sun.intensity = mix(3.1, .16, night); fill.intensity = mix(1.7, .5, night); lamps.forEach(l => l.intensity = night * 120);
-  sun.position.set(x + 32, rover.position.y + 34, z + 12); sun.target.position.set(x, rover.position.y, z);
+  sun.position.set(x - 24, rover.position.y + 34, z + 24); sun.target.position.set(x, rover.position.y, z);
   rings.forEach((r, i) => { const on = i === current && Math.abs(stopZ(i) + 7 - z) < 6; r.material.color.set(on ? '#74e0ff' : '#ffd9a8'); r.scale.setScalar(1 + Math.sin(clock * 3 + i) * .05); });
 }
 
