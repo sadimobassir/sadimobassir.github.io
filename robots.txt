@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sadimobassir.github.io/sitemap.xml

@@ -1,3 +1,5 @@
+// Each demo runs on its own, so a removed project never stops the rest
+const guard = f => { try { f(); } catch (e) { console.info(e.message); } };
 // Project filter
 const bar = document.querySelector('.filters');
 bar.hidden = false;
@@ -86,7 +88,7 @@ document.querySelectorAll('.slider').forEach(el => {
 });
 
 // SAP-1 adder: 8-bit addition with a carry, shown on seven-segment digits
-(() => {
+guard(() => {
   const el = document.getElementById('adder'), reg = { a: 42, b: 27 };
   const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
   const PATH = { a: 'M8 4h24', b: 'M36 8v22', c: 'M36 38v22', d: 'M8 64h24', e: 'M4 38v22', f: 'M4 8v22', g: 'M8 34h24' };
@@ -104,10 +106,10 @@ document.querySelectorAll('.slider').forEach(el => {
   }
   el.addEventListener('click', ev => { const b = ev.target.closest('[data-reg]'); if (b) { reg[b.dataset.reg] ^= 1 << b.dataset.bit; update(); } });
   update();
-})();
+});
 
 // LiPo 6S cut-off
-(() => {
+guard(() => {
   const el = document.getElementById('bms'), cells = [...el.querySelectorAll('input')], status = el.querySelector('.status');
   function update() {
     const bad = [];
@@ -124,10 +126,10 @@ document.querySelectorAll('.slider').forEach(el => {
   el.addEventListener('input', update);
   el.querySelector('.reset').addEventListener('click', () => { cells.forEach(c => c.value = 3.8); update(); });
   update();
-})();
+});
 
 // DC to AC converter: a square wave smoothed by a filter, drawn like an oscilloscope
-(() => {
+guard(() => {
   const el = document.getElementById('scope'), cv = el.querySelector('canvas'), c = cv.getContext('2d');
   const [hz, filter] = el.querySelectorAll('input'), out = el.querySelector('.status');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,10 +155,10 @@ document.querySelectorAll('.slider').forEach(el => {
   const loop = t => { if (!on) return; phase += Math.min(50, t - last) * .0035; last = t; draw(); requestAnimationFrame(loop); };
   new IntersectionObserver(([en]) => { const go = en.isIntersecting && !calm; if (go && !on) { on = true; last = performance.now(); requestAnimationFrame(loop); } on = go; }).observe(cv);
   el.addEventListener('input', text); new ResizeObserver(draw).observe(cv); text();
-})();
+});
 
 // Transmission line: find a fault from when its pulse reaches each end
-(() => {
+guard(() => {
   const el = document.getElementById('line'), km = el.querySelector('input'), out = el.querySelector('.status'), go = el.querySelector('.reset');
   const bolt = el.querySelector('.bolt'), a = el.querySelector('.wa'), b = el.querySelector('.wb'), V = 294; // km per millisecond, about 98% of light speed
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -176,10 +178,10 @@ document.querySelectorAll('.slider').forEach(el => {
     });
   });
   place();
-})();
+});
 
 // ID card scanner. Reads six digits by comparing each patch of the card's pixels with a clean picture of every digit.
-(() => {
+guard(() => {
   const el = document.getElementById('idscan'), cv = el.querySelector('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
   const num = el.querySelector('input[type=text]'), wear = el.querySelector('input[type=range]'), out = el.querySelector('.status'), go = el.querySelector('.reset');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -239,10 +241,10 @@ document.querySelectorAll('.slider').forEach(el => {
     });
   });
   num.addEventListener('input', () => { num.value = num.value.replace(/\D/g, ''); reset(); }); wear.addEventListener('input', reset); reset();
-})();
+});
 
 // Battery dashboard: a simulated pack with cells that drift apart, heat up under load and can be balanced
-(() => {
+guard(() => {
   const el = document.getElementById('dash'), [soc, load] = el.querySelectorAll('input'), map = el.querySelector('.map'), out = el.querySelector('.status'), bal = document.getElementById('bal');
   const o = k => el.querySelector(`[data-o=${k}]`); let cells = [], temp = 28, trip = false, on = false, timer = 0;
   function pack(n) { cells = Array.from({ length: n }, () => (Math.random() - .5) * .09); map.innerHTML = '<i></i>'.repeat(n); trip = false; temp = 28; setBal(false); draw(); }
@@ -269,10 +271,10 @@ document.querySelectorAll('.slider').forEach(el => {
   el.balance = () => { setBal(true); draw(); };
   el.addEventListener('input', draw); pack(16);
   new IntersectionObserver(([en]) => { clearInterval(timer); if (en.isIntersecting) timer = setInterval(tick, 250); }).observe(el);
-})();
+});
 
 // AI agent concept: scripted replies built from the simulated dashboard readings
-(() => {
+guard(() => {
   const dash = document.getElementById('dash'), el = document.getElementById('agent'), log = el.querySelector('.log'), form = el.querySelector('form'), box = form.querySelector('input'), sub = el.querySelector('.pack span'), ok = el.querySelector('.pack b');
   let run = 0;
   const add = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; log.append(p); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight; return p; };
@@ -310,10 +312,10 @@ document.querySelectorAll('.slider').forEach(el => {
   const start = () => { run++; log.textContent = ''; add('bot', 'Hi. Ask me about this battery, or tap a question below.'); };
   el.querySelector('.new').addEventListener('click', start);
   top(); start(); new MutationObserver(top).observe(dash, { subtree: true, childList: true, characterData: true });
-})();
+});
 
 // Board explorer: switch boards and highlight a part. boards/settings.json chooses "blocks" or "full".
-(() => {
+guard(() => {
   const el = document.getElementById('boards'); if (!el) return;
   const show = (b, i) => {
     let n = 0; b.querySelectorAll('.pic [data-i]').forEach(z => n += z.classList.toggle('on', z.dataset.i === i));
@@ -334,4 +336,4 @@ document.querySelectorAll('.slider').forEach(el => {
     const old = [...el.closest('article').querySelectorAll('p')].filter(p => !el.contains(p) && !p.className);
     if (old.length) { old[0].before(...d.text.map(t => Object.assign(document.createElement('p'), { textContent: t }))); old.forEach(p => p.remove()); }
   }).catch(() => {});
-})();
+});
