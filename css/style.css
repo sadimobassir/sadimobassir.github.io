@@ -363,3 +363,4 @@ button.btn{border:0}
 @media (prefers-reduced-motion:reduce){.sig .on{animation:none;stroke-dasharray:none}}
 .hero .ghost{background:#000}
 .award strong{color:var(--c,#74c4df)}
+.rows p a{color:inherit;text-decoration-color:var(--line)}.rows p a:hover{color:var(--accent);text-decoration-color:currentColor}
