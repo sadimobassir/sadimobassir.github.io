@@ -1,38 +1,27 @@
-// Certificate stack: drag or flick the top one away, or use the buttons.
+// Results circuit board: pick a part and a signal runs along its trace to the chip.
 (() => {
-  const deck = document.querySelector('.deck'), box = document.querySelector('.award'), name = box.querySelector('strong'), text = box.querySelector('span');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, items = [...document.querySelectorAll('#results li')];
-  let order = [...deck.querySelectorAll('.card')], hold = null, dragged = false;
-  const lean = order.map((_, i) => ((i * 37) % 13 - 6) * .9); order.forEach((c, i) => c.dataset.lean = lean[i]);
-  const put = (c, x, y, r, s) => c.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
-  function lay() {
-    order.forEach((c, i) => {
-      put(c, i ? c.dataset.lean * 3 : 0, i * 5, i ? +c.dataset.lean : 0, 1 - Math.min(i, 5) * .03);
-      c.style.zIndex = order.length - i; c.style.opacity = i > 4 ? 0 : 1; c.style.visibility = i > 5 ? 'hidden' : ''; c.tabIndex = i ? -1 : 0; i ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden');
-    });
-    const top = order[0]; name.textContent = top.dataset.rank; text.textContent = top.dataset.caption;
-    items.forEach(l => l.classList.toggle('on', (l.querySelector('a, span')).textContent === top.dataset.caption));
+  const pcb = document.querySelector('.pcb'), parts = [...pcb.querySelectorAll('.part')], tr = [...pcb.querySelectorAll('.tr path')], sig = [...pcb.querySelectorAll('.sig path')], mcu = pcb.querySelector('.mcu');
+  const box = document.querySelector('.award'), name = box.querySelector('strong'), text = box.querySelector('span'), open = document.getElementById('open'), legend = document.querySelector('.legend'), items = [...document.querySelectorAll('#results li')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let at = 0, kind = '', auto = !still, seen = false;
+  const pool = () => parts.map((_, i) => i).filter(i => !kind || parts[i].dataset.k === kind);
+  function show(i) {
+    at = i; const p = parts[i], d = p.dataset;
+    [parts, tr, sig, items].forEach(set => set.forEach((n, k) => n.classList.toggle('on', k === i)));
+    name.textContent = d.rank; text.textContent = d.name; mcu.dataset.k = box.dataset.k = d.k; mcu.children[0].textContent = p.textContent; mcu.children[1].textContent = d.year;
+    open.hidden = !d.cert; if (d.cert) open.href = '#' + d.cert;
   }
-  let busy = false;
-  function next(side = 1) {
-    if (busy) return; const c = order[0]; if (still) { order.push(order.shift()); return lay(); }
-    busy = true; put(c, side * 560, -30, side * 24, .95); c.style.opacity = 0;
-    setTimeout(() => { order.push(order.shift()); busy = false; lay(); }, 230);
-  }
-  function prev() {
-    if (busy) return; const c = order.pop(); order.unshift(c);
-    if (!still) { c.classList.add('held'); c.style.visibility = ''; put(c, -560, -30, -24, .95); c.offsetWidth; c.classList.remove('held'); }
-    lay();
-  }
-  deck.addEventListener('pointerdown', ev => { const c = ev.target.closest('.card'); if (ev.button || c !== order[0] || busy) return; hold = { c, x: ev.clientX, y: ev.clientY, t: ev.timeStamp }; dragged = false; });
-  addEventListener('pointermove', ev => { if (!hold) return; const dx = ev.clientX - hold.x, dy = ev.clientY - hold.y; if (Math.abs(dx) > 6) { dragged = true; hold.c.classList.add('held'); } if (dragged) put(hold.c, dx, dy * .4, dx * .05, 1.02); });
-  const drop = ev => { if (!hold) return; const { c, x, t } = hold, dx = ev.clientX - x, fast = Math.abs(dx) / Math.max(1, ev.timeStamp - t) > .5; hold = null; c.classList.remove('held'); if (!dragged) return; ev.type === 'pointerup' && (Math.abs(dx) > 100 || fast && Math.abs(dx) > 30) ? next(Math.sign(dx)) : lay(); };
-  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  deck.addEventListener('dragstart', ev => ev.preventDefault());
-  deck.addEventListener('click', ev => { if (dragged) { ev.preventDefault(); ev.stopImmediatePropagation(); dragged = false; } }, true);
-  box.hidden = false; box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => +b.dataset.step > 0 ? next() : prev()));
-  document.getElementById('open').addEventListener('click', () => order[0].click());
-  lay();
+  function step(n) { const l = pool(), i = l.indexOf(at); show(l[(i + n + l.length) % l.length]); }
+  const mine = () => { auto = false; box.querySelector('p').setAttribute('aria-live', 'polite'); };
+  parts.forEach((p, i) => { p.addEventListener('click', () => { mine(); if (kind && p.dataset.k !== kind) light(''); show(i); }); p.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { mine(); show(i); } }); p.addEventListener('focus', () => { if (p.matches(':focus-visible')) { mine(); show(i); } }); });
+  box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { mine(); step(+b.dataset.step); }));
+  function light(k) { kind = k; legend.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); [parts, tr].forEach(set => set.forEach((n, i) => n.classList.toggle('dim', !!k && parts[i].dataset.k !== k))); if (k && parts[at].dataset.k !== k) show(pool()[0]); }
+  legend.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { mine(); light(kind === b.dataset.k ? '' : b.dataset.k); } });
+  box.hidden = legend.hidden = false; if (auto) box.querySelector('p').setAttribute('aria-live', 'off'); show(0);
+  // Until someone takes over, the board steps through the results by itself.
+  new IntersectionObserver(([en]) => seen = en.isIntersecting).observe(pcb);
+  setInterval(() => { if (auto && seen && !document.hidden) step(1); }, 2800);
+  const hero = document.getElementById('awards');
+  if (!still && matchMedia('(hover: hover)').matches) { hero.addEventListener('pointermove', ev => { const r = pcb.parentElement.getBoundingClientRect(); pcb.style.setProperty('--ry', Math.max(-1, Math.min(1, (ev.clientX - r.left) / r.width - .5)) * 13 + 'deg'); pcb.style.setProperty('--rx', Math.max(-1, Math.min(1, .5 - (ev.clientY - r.top) / r.height)) * 11 + 'deg'); }); hero.addEventListener('pointerleave', () => { pcb.style.removeProperty('--rx'); pcb.style.removeProperty('--ry'); }); }
 
   // Result filter
   const bar = document.getElementById('kinds'); bar.hidden = false;

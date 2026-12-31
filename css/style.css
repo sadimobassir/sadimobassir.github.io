@@ -310,11 +310,28 @@ figure:target .shot{outline:3px solid var(--accent)}
 .award strong{font-size:1.75rem;font-stretch:90%;line-height:1.2;color:#74c4df}
 .award span{font-size:1.125rem;line-height:1.45}
 .award .actions{margin-top:8px}
-.deck{position:relative;height:480px;touch-action:pan-y}
-.card.shot{position:absolute;left:50%;top:50%;background:#fff;padding:8px;border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0/.55);cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .35s;will-change:transform;width:max-content}
-.card.shot:active{cursor:grabbing}
-.hero .card img{max-width:min(440px,72vw);max-height:420px;width:auto;height:auto;transform:none!important;pointer-events:none}
-.card.held{transition:none}
+.awards .wrap{grid-template-columns:minmax(0,1fr) minmax(0,600px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:22px}
+.legend button{display:inline-flex;align-items:center;gap:9px;background:none;border:0;padding:8px 0;color:#c8d3d9;font-weight:600}
+.legend button::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--c);transition:transform .2s}
+.legend button:hover,.legend [aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:.3em}.legend [aria-pressed=true]::before{transform:scale(1.35)}
+[data-k=rover]{--c:#74c4df}[data-k=race]{--c:#ff8f63}[data-k=space]{--c:#ffd257}[data-k=other]{--c:#7fdba8}
+.pcbwrap{perspective:1300px}
+.pcb{position:relative;aspect-ratio:640/600;background:#0a1a20;border-radius:14px;box-shadow:inset 0 0 0 2px #1f4552,0 24px 60px rgb(0 0 0/.6);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .25s ease-out}
+.pcb svg{position:absolute;inset:0;width:100%;height:100%}
+.pcb path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tr path{stroke:#2b5665;stroke-width:4;transition:stroke .25s,opacity .25s}
+.sig path{stroke:var(--c);stroke-width:5;stroke-dasharray:14 100;stroke-dashoffset:14;opacity:0}
+.sig .on{opacity:1;animation:sig 1.1s linear infinite}
+@keyframes sig{to{stroke-dashoffset:-100}}
+.tr .on{stroke:var(--c)}
+.part{position:absolute;width:16.6%;height:8.6%;padding:0;transform:translate(-50%,-50%) translateZ(18px);background:#142a33;color:#fff;border:2px solid var(--c);border-radius:5px;font-weight:700;font-size:1.125rem;line-height:1;transition:background .2s,color .2s,opacity .25s,transform .2s}
+.part:hover{transform:translate(-50%,-50%) translateZ(34px) scale(1.08)}
+.part.on{background:var(--c);color:#06161c;box-shadow:0 0 26px color-mix(in srgb,var(--c) 60%,transparent)}
+.dim{opacity:.22!important}
+.mcu{position:absolute;left:50%;top:50%;width:27%;height:28.8%;transform:translate(-50%,-50%) translateZ(26px);background:#05090b;border-radius:8px;box-shadow:inset 0 0 0 2px #34515c,0 12px 30px rgb(0 0 0/.6);display:grid;place-content:center;text-align:center;gap:6px}
+.mcu::before{content:"";position:absolute;left:10px;top:10px;width:10px;height:10px;border-radius:50%;background:#34515c}
+.mcu b{font-size:2.125rem;line-height:1;font-stretch:88%;color:var(--c,#74c4df)}.mcu i{font-style:normal;color:#9dacb5;font-weight:600;min-height:1.4em}
 .spark{position:fixed;z-index:50;width:7px;height:7px;background:#d0894f;border-radius:2px;pointer-events:none}
 
 /* Buttons fill from the point you enter */
@@ -341,5 +358,8 @@ button.btn{border:0}
 .certs .shot{position:relative;transition:transform .2s ease-out}
 .certs .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgb(255 255 255/.5),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
 @media (hover:hover){.certs .shot:hover::after{opacity:1}}
-@media (max-width:860px){.awards .wrap{min-height:0;padding-bottom:44px}.deck{height:360px}.hero .card img{max-height:300px}}
+@media (max-width:1060px){.awards .wrap{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:36px 48px;gap:36px}.pcbwrap{width:100%;max-width:600px}}
+@media (max-width:520px){.part{font-size:.875rem;border-width:1.5px;height:10.5%}.mcu b{font-size:1.375rem}.mcu i{font-size:.875rem}.tr path{stroke-width:5}.sig path{stroke-width:7}}
+@media (prefers-reduced-motion:reduce){.sig .on{animation:none;stroke-dasharray:none}}
 .hero .ghost{background:#000}
+.award strong{color:var(--c,#74c4df)}

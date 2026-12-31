@@ -1,6 +1,6 @@
 // Hero: a circuit board. Signals run along the traces, brighten near the pointer, and fire when you click.
 (() => {
-  const cv = document.getElementById('board'), hero = cv.parentElement, c = cv.getContext('2d'), face = hero.querySelector('.lit, .deck'), words = hero.querySelector('.wrap > div');
+  const cv = document.getElementById('board'), hero = cv.parentElement, c = cv.getContext('2d'), face = hero.querySelector('.lit, .pcbwrap'), words = hero.querySelector('.wrap > div');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, S = 26;
   let W, H, d, traces = [], dim, lit, pulses = [], px = -999, py = -999, glow = 0, on = false, last = 0, wait = 0;
   function build() {
@@ -46,6 +46,6 @@
   hero.addEventListener('pointermove', ev => { const r = cv.getBoundingClientRect(); px = ev.clientX - r.left; py = ev.clientY - r.top; glow = 1; if (still) return draw(); if (ev.timeStamp - moved > 130) { moved = ev.timeStamp; const n = close(px, py, 40); if (n.length) fire(n[Math.floor(Math.random() * n.length)]); } });
   hero.addEventListener('pointerleave', () => { glow = 0; if (still) draw(); });
   hero.addEventListener('pointerdown', ev => { if (still || ev.target.closest('a')) return; const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; close(x, y, 240).forEach(p => fire(p, Math.hypot(p[0][0] - x, p[0][1] - y) > Math.hypot(p[p.length - 1][0] - x, p[p.length - 1][1] - y))); });
-  new ResizeObserver(build).observe(hero); face.querySelector('img').addEventListener('load', build);
+  new ResizeObserver(build).observe(hero); face.querySelector('img')?.addEventListener('load', build);
   if (!still) { const io = new IntersectionObserver(([en]) => { const go = en.isIntersecting; if (go && !on) { on = true; last = performance.now(); requestAnimationFrame(frame); } on = go; }); io.observe(hero); }
 })();
