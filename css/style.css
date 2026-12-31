@@ -426,4 +426,7 @@ button.btn{border:0}
 .rows .role .logo{position:absolute;left:-92px;top:-4px}.role:last-child:has(.logo){min-height:76px}
 @media (max-width:520px){.rows .role .logo{left:-76px}}
 .rows .logo.avijatrik img,.info .logo.avijatrik img{filter:brightness(0) invert(14%) sepia(95%) saturate(5200%) hue-rotate(349deg) brightness(.9)}
-.rows .pos{color:var(--ink);font-weight:500;font-size:1rem;line-height:1.5}.rows .pos a{color:var(--accent);text-decoration-color:currentColor}
+.rows .pos{color:var(--ink);font-weight:500;font-size:1rem;line-height:1.5}
+/* Links in the lists read as plain text with a faint underline, and light up on hover */
+.rows h3 a,.rows h4 a,.rows .pos a{color:inherit;text-decoration-color:var(--line)}
+.rows h3 a:hover,.rows h4 a:hover,.rows .pos a:hover{color:var(--accent);text-decoration-color:currentColor}
