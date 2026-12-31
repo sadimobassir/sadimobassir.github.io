@@ -415,3 +415,10 @@ button.btn{border:0}
 .blk rect{fill:#26343c;stroke:#50636e}.blk g{cursor:pointer}.blk g:hover rect{fill:#33454f}.blk .on rect,.blk .on:hover rect{fill:#74c4df;stroke:#74c4df}.blk .on text{fill:#08212b}
 .blk path{fill:none}.blk .sig{stroke:#7d909b;stroke-width:1.5}.blk .pow{stroke:#ffd257;stroke-width:5;stroke-dasharray:9 5;animation:pow 1s linear infinite}
 @keyframes pow{to{stroke-dashoffset:-14}}@media (prefers-reduced-motion:reduce){.blk .pow{animation:none}}
+/* Several roles in one organisation, newest first */
+.rows .group{align-items:start}.logos{display:grid;gap:8px;grid-row:span 2}.group>div:nth-child(2),.group>.when{padding-top:8px}
+.roles{grid-column:2/-1;margin-top:10px}.role{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:0 0 16px 26px}.role:last-child{padding-bottom:0}
+.role::before{content:"";position:absolute;left:0;top:.45em;width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);background:var(--bg);box-sizing:border-box}.role:first-child::before{background:var(--accent)}
+.role:not(:last-child)::after{content:"";position:absolute;left:5px;top:calc(.45em + 13px);bottom:calc(-.45em + 2px);width:1px;background:var(--soft);opacity:.6}
+.role h4{margin:0;font-size:1.0625rem;line-height:1.4;font-weight:600}
+@media (max-width:520px){.rows .group>.when{padding-top:0}.rows .logos .logo{grid-row:auto}.role{grid-template-columns:minmax(0,1fr)}.rows .role .when{grid-column:1}.rows .logos{grid-row:span 3}}

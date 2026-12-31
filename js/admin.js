@@ -130,13 +130,29 @@ const putImg = (img, p) => { img.setAttribute('src', p.path); img.setAttribute('
 const D = () => docs['index.html'], P = () => docs['projects.html'], A = () => docs['achievements.html'];
 const H = 'index.html', PR = 'projects.html', AC = 'achievements.html';
 const LOGO = { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onload: 'this.previousSibling.remove();this.onload=null', onerror: 'this.remove()' };
+// One organisation with several roles, newest first
+const mkRole = (t, x, w) => mk(D(), 'div', { class: 'role', role: 'listitem' }, mk(D(), 'div', {}, mk(D(), 'h4', {}, t), ...(x ? [mk(D(), 'p', {}, x)] : [])), mk(D(), 'span', { class: 'when' }, w));
+function groupFields(li, again) {
+  const box = li.querySelector('.roles'), logos = li.querySelector('.logos'), when = li.querySelector(':scope > .when'), p = li.querySelector(':scope > div:nth-child(2) > p');
+  return [titleLink(H, li.querySelector('h3'), 'Organisation'), p && richField(H, 'Line under it', p), field('All years', when.textContent, v => { when.textContent = v; touch(H); }),
+    h('strong', { textContent: 'Roles, newest first' }),
+    list(H, { items: () => [...box.children], min: 1, name: r => r.querySelector('h4').textContent, addText: 'Add role', add: () => { const r = mkRole('New role', '', String(new Date().getFullYear())); box.prepend(r); return r; },
+      fields: r => { const w = r.querySelector('.when'), n = r.querySelector('p'); return [titleLink(H, r.querySelector('h4')), field('Team or note', n?.textContent || '', v => { let e = r.querySelector('p'); if (!v) e?.remove(); else { if (!e) r.querySelector('div').append(e = mk(D(), 'p')); e.textContent = v; } touch(H); }, { hint: 'Optional' }), field('Year or dates', w.textContent, v => { w.textContent = v; touch(H); })]; } }),
+    h('strong', { textContent: 'Logos', style: 'display:block;margin-top:16px' }), ...[...logos.children].map(s => thumb(s.querySelector('img')?.getAttribute('src'), h('div', { className: 'row' }, btn('Replace logo', async () => { const n = await photo('logo', true); if (!n) return; s.replaceChildren(mk(D(), 'b', {}, ''), mk(D(), 'img', { src: n.full.path, ...LOGO })); touch(H); again(); }), logos.children.length > 1 && btn('Remove', () => { s.remove(); touch(H); again(); }, 'del')))),
+    btn('Add logo', async () => { const n = await photo('logo', true); if (!n) return; logos.append(mk(D(), 'span', { class: 'logo', 'aria-hidden': 'true' }, mk(D(), 'b', {}, ''), mk(D(), 'img', { src: n.full.path, ...LOGO }))); touch(H); again(); }), h('p')];
+}
+function toGroup(li) {
+  const h3 = li.querySelector('h3'), p = li.querySelector('p'), w = li.querySelector('.when'), logo = li.querySelector('.logo'), old = mkRole('', '', w.textContent), org = mk(D(), 'h3');
+  old.querySelector('h4').append(...h3.childNodes); const m = !p.children.length && p.textContent.match(/^(.+?\.) (.+)$/s); if (m) { org.append(/\b(Ltd|Inc|Co)\.$/.test(m[1]) ? m[1] : m[1].slice(0, -1)); old.querySelector('div').append(mk(D(), 'p', {}, m[2])); } else org.append(...p.childNodes); li.className = 'group';
+  li.replaceChildren(mk(D(), 'div', { class: 'logos' }, logo), mk(D(), 'div', {}, org), w, mk(D(), 'div', { class: 'roles', role: 'list' }, mkRole('New role', '', String(new Date().getFullYear())), old));
+}
 function rows(id, what) {
   const ul = D().querySelector('#' + id + ' .rows');
   return list(H, { items: () => [...ul.children], name: li => li.querySelector('h3').textContent, addText: 'Add ' + what,
     add: () => { const d = D(), li = mk(d, 'li', {}, mk(d, 'span', { class: 'logo', 'aria-hidden': 'true' }, mk(d, 'b', {}, 'NEW')), mk(d, 'div', {}, mk(d, 'h3', {}, 'New ' + what), mk(d, 'p', {}, 'Description')), mk(d, 'span', { class: 'when' }, String(new Date().getFullYear()))); ul.prepend(li); return li; },
-    fields: (li, again) => { const logo = li.querySelector('.logo'), b = logo.querySelector('b'), img = logo.querySelector('img'), when = li.querySelector('.when');
+    fields: (li, again) => { if (li.classList.contains('group')) return groupFields(li, again); const logo = li.querySelector('.logo'), b = logo.querySelector('b'), img = logo.querySelector('img'), when = li.querySelector('.when');
       return [titleLink(H, li.querySelector('h3')), richField(H, 'Description', li.querySelector('p')), when && field('Year or dates', when.textContent, v => { when.textContent = v; touch(H); }), b && field('Short name in the logo box', b.textContent, v => { b.textContent = v.slice(0, 6); touch(H); }, { hint: 'Shown when there is no logo image' }),
-        thumb(img?.getAttribute('src'), btn(img ? 'Replace logo' : 'Add logo', async () => { const p = await photo('logo', true); if (!p) return; const n = mk(D(), 'img', { src: p.full.path, ...LOGO }); img?.remove(); if (!logo.querySelector('b')) logo.append(mk(D(), 'b', {}, '')); logo.append(n); touch(H); again(); }))]; } });
+        thumb(img?.getAttribute('src'), btn(img ? 'Replace logo' : 'Add logo', async () => { const p = await photo('logo', true); if (!p) return; const n = mk(D(), 'img', { src: p.full.path, ...LOGO }); img?.remove(); if (!logo.querySelector('b')) logo.append(mk(D(), 'b', {}, '')); logo.append(n); touch(H); again(); })), h('p', {}, btn('Add another role at this organisation', () => { toGroup(li); touch(H); again(); }))]; } });
 }
 const links = sel => [...D().querySelectorAll(sel)].map(a => field(a.textContent.trim() + ' link', a.getAttribute('href'), v => { a.setAttribute('href', v); touch(H); }, { check: goodUrl, bad: 'Start the address with https://' }));
 const count = () => { const a = D().querySelector('#projects .head a'), n = 'All ' + P().querySelectorAll('article.project').length + ' projects'; if (a && a.textContent !== n) { a.textContent = n; touch(H); } };
