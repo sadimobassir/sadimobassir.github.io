@@ -311,3 +311,27 @@ document.querySelectorAll('.slider').forEach(el => {
   el.querySelector('.new').addEventListener('click', start);
   top(); start(); new MutationObserver(top).observe(dash, { subtree: true, childList: true, characterData: true });
 })();
+
+// Board explorer: switch boards and highlight a part. boards/settings.json chooses "blocks" or "full".
+(() => {
+  const el = document.getElementById('boards'); if (!el) return;
+  const show = (b, i) => {
+    let n = 0; b.querySelectorAll('.pic [data-i]').forEach(z => n += z.classList.toggle('on', z.dataset.i === i));
+    b.querySelector('.pic').classList.toggle('two', n > 1);
+    b.querySelectorAll('.parts button').forEach(x => { const on = x.dataset.i === i; x.setAttribute('aria-pressed', on); if (on) b.querySelector('.note').textContent = x.dataset.t; });
+  };
+  const start = () => el.querySelectorAll('.board').forEach(b => show(b, '0'));
+  el.addEventListener('click', e => {
+    const part = e.target.closest('[data-i]'), t = e.target.closest('[data-b]');
+    if (part) show(part.closest('.board'), part.dataset.i);
+    if (t) { el.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === t)); el.querySelectorAll('.board').forEach(b => b.hidden = b.dataset.board !== t.dataset.b); }
+  });
+  start();
+  const get = f => fetch('boards/' + f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  get('settings.json').then(s => s.view === 'full' ? get('full.json') : null).then(d => {
+    if (!d) return;
+    el.innerHTML = d.html; start();
+    const old = [...el.closest('article').querySelectorAll('p')].filter(p => !el.contains(p) && !p.className);
+    if (old.length) { old[0].before(...d.text.map(t => Object.assign(document.createElement('p'), { textContent: t }))); old.forEach(p => p.remove()); }
+  }).catch(() => {});
+})();

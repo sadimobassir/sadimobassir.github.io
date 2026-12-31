@@ -401,3 +401,17 @@ button.btn{border:0}
 .phone .tabs{display:grid;grid-template-columns:repeat(5,1fr);margin:0 6px 6px;padding:5px;border-radius:14px;background:#1b1f2a}
 .phone .tabs span{display:grid;justify-items:center;gap:3px;padding:7px 0;border-radius:8px;color:#c3cad6;font-size:.6875rem;font-weight:600}.phone .tabs .on{background:#32272b;color:#ff8d78}
 @media (max-width:420px){.phone .tabs span{font-size:.5625rem}}
+/* Board explorer */
+.board{margin-top:20px}.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:16px;align-items:start}
+.pic{position:relative;width:100%;max-width:calc(620px*var(--r));margin:auto;overflow:hidden;border-radius:4px}.pic img{display:block;width:100%;height:100%}
+.pic i{position:absolute;border-radius:3px;cursor:pointer}.pic i:hover{outline:2px solid #fff}.pic i.on{outline:3px solid #fff;box-shadow:0 0 0 2000px rgb(4 12 18/.62)}.pic i.on~i.on{box-shadow:none}
+.pic.two i.on{box-shadow:none;outline-color:#ffd257;background:rgb(255 210 87/.18)}
+.parts{display:flex;flex-direction:column;gap:6px}.parts button{min-height:44px;padding:8px 14px;text-align:left;border:0;border-radius:4px;background:#26343c;color:#eef3f5;font:inherit;font-weight:600;cursor:pointer}
+.parts button:hover{background:#33454f}.parts [aria-pressed=true]{background:#74c4df;color:#08212b}
+.demo .note{margin-top:14px;min-height:4.800em}
+@media (max-width:640px){.split{grid-template-columns:minmax(0,1fr)}.parts{flex-direction:row;flex-wrap:wrap}}
+.parts [aria-pressed=true]:hover{background:#74c4df}.pic{margin:0 auto}
+.pic.blk{max-width:460px}.blk svg{display:block;width:100%;height:auto}.blk text{fill:#eef3f5;font-size:14px;font-weight:600;text-anchor:middle}
+.blk rect{fill:#26343c;stroke:#50636e}.blk g{cursor:pointer}.blk g:hover rect{fill:#33454f}.blk .on rect,.blk .on:hover rect{fill:#74c4df;stroke:#74c4df}.blk .on text{fill:#08212b}
+.blk path{fill:none}.blk .sig{stroke:#7d909b;stroke-width:1.5}.blk .pow{stroke:#ffd257;stroke-width:5;stroke-dasharray:9 5;animation:pow 1s linear infinite}
+@keyframes pow{to{stroke-dashoffset:-14}}@media (prefers-reduced-motion:reduce){.blk .pow{animation:none}}
