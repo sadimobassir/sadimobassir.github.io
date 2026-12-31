@@ -240,3 +240,31 @@ document.querySelectorAll('.slider').forEach(el => {
   });
   num.addEventListener('input', () => { num.value = num.value.replace(/\D/g, ''); reset(); }); wear.addEventListener('input', reset); reset();
 })();
+
+// Battery dashboard: a simulated pack with cells that drift apart, heat up under load and can be balanced
+(() => {
+  const el = document.getElementById('dash'), [soc, load] = el.querySelectorAll('input'), map = el.querySelector('.map'), out = el.querySelector('.status'), bal = document.getElementById('bal');
+  const o = k => el.querySelector(`[data-o=${k}]`); let cells = [], temp = 28, trip = false, on = false, timer = 0;
+  function pack(n) { cells = Array.from({ length: n }, () => (Math.random() - .5) * .09); map.innerHTML = '<i></i>'.repeat(n); trip = false; temp = 28; setBal(false); draw(); }
+  function setBal(v) { bal.setAttribute('aria-pressed', v); bal.textContent = v ? 'Balancing on' : 'Balance cells'; }
+  function draw() {
+    const amps = trip ? 0 : load.value * 1, base = 3.02 + soc.value / 100 * 1.2 - amps * .0012, v = cells.map(c => base + c), hi = Math.max(...v), lo = Math.min(...v);
+    soc.nextElementSibling.value = soc.value + '%'; load.nextElementSibling.value = load.value + ' A';
+    o('v').textContent = v.reduce((a, b) => a + b, 0).toFixed(1) + ' V'; o('i').textContent = amps + ' A'; o('t').textContent = temp.toFixed(0) + ' °C'; o('d').textContent = Math.round((hi - lo) * 1000) + ' mV';
+    [...map.children].forEach((b, i) => { b.style.height = Math.max(6, (v[i] - 2.85) / 1.45 * 100) + '%'; b.className = v[i] > 4.2 || v[i] < 3 ? 'out' : v[i] === hi ? 'hi' : v[i] === lo ? 'lo' : ''; });
+    const fault = trip ? 'Over-temperature. Output is off until it cools to 45 °C.' : hi > 4.2 ? 'Cell over-voltage. Charging is stopped.' : lo < 3 ? 'Cell under-voltage. Discharging is stopped.' : '';
+    const text = fault || (bal.getAttribute('aria-pressed') === 'true' ? (hi - lo < .004 ? 'No faults. Cells are balanced.' : 'No faults. Balancing the cells.') : 'No faults.');
+    out.classList.toggle('off', !!fault); if (out.textContent !== text) out.textContent = text;
+  }
+  function tick() {
+    const goal = trip ? 28 : 28 + (load.value / 100) ** 2 * 46; temp += (goal - temp) * .045;
+    if (temp > 65) trip = true; if (trip && temp < 45) { trip = false; load.value = 40; }
+    if (bal.getAttribute('aria-pressed') === 'true') { const lo = Math.min(...cells); cells = cells.map(c => c - (c - lo) * .05); }
+    draw();
+  }
+  el.querySelector('.picks').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (!b) return; el.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); pack(+b.dataset.n); });
+  bal.addEventListener('click', () => { setBal(bal.getAttribute('aria-pressed') !== 'true'); draw(); });
+  document.getElementById('rst').addEventListener('click', () => { soc.value = 62; load.value = 20; pack(cells.length); });
+  el.addEventListener('input', draw); pack(16);
+  new IntersectionObserver(([en]) => { clearInterval(timer); if (en.isIntersecting) timer = setInterval(tick, 250); }).observe(el);
+})();

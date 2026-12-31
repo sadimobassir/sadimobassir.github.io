@@ -366,3 +366,12 @@ button.btn{border:0}
 .rows p a{color:inherit;text-decoration-color:var(--line)}.rows p a:hover{color:var(--accent);text-decoration-color:currentColor}
 .logo.cads{background:#000}.logo.cads img,.logo.iutrs img{filter:none;padding:4px}
 .mail{font-size:1.1875rem;font-stretch:100%;margin-top:12px}
+
+/* Battery dashboard demo */
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.read strong{display:block;font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}.read span{color:#b4c1c9}
+.map{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:20px}
+.map i{flex:1;min-width:0;background:#5ec48d;border-radius:2px 2px 0 0;transition:height .25s,background .25s}
+.map .hi{background:#74c4df}.map .lo{background:#ffd257}.map .out{background:#ff5b45}
+.demo .picks [aria-pressed=true]{background:#74c4df;color:#08212b}
+@media (max-width:520px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}.map{gap:2px}}
