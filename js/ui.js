@@ -25,7 +25,7 @@
     t.addEventListener('pointerleave', () => t.style.transform = '');
   });
 
-  if (!document.getElementById('board') && !document.getElementById('belt')) return;
+  if (!document.getElementById('board')) return;
   const cv = document.createElement('canvas'); cv.id = 'pads'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
   const c = cv.getContext('2d'), G = 34; let W, H, on = false, px = -999, py = -999, heat = 0, waves = [], last = 0, rgb = '';
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); rgb = matchMedia('(prefers-color-scheme: dark)').matches ? '116 196 223' : '10 99 129'; };
@@ -43,6 +43,6 @@
   }
   const wake = () => { if (!on) { on = true; last = performance.now(); requestAnimationFrame(frame); } };
   addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; px = ev.clientX; py = ev.clientY; heat = 1; wake(); }, { passive: true });
-  addEventListener('click', ev => { if (ev.target.closest('#drive, .hero, .belt, dialog, .demo')) return; waves.push({ x: ev.clientX, y: ev.clientY, r: 0 }); wake(); });
+  addEventListener('click', ev => { if (ev.target.closest('#drive, .hero, dialog, .demo')) return; waves.push({ x: ev.clientX, y: ev.clientY, r: 0 }); wake(); });
   addEventListener('resize', size); size();
 })();

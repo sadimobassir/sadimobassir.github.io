@@ -304,16 +304,17 @@ figure:target .shot{outline:3px solid var(--accent)}
 #board{position:absolute;inset:0;width:100%;height:100%}
 .hero .wrap{position:relative}
 .hero .lit{mix-blend-mode:lighten}
-.belt{position:relative;background:#05080c;color:#fff;overflow:hidden;padding:0;border:0}
-.belt canvas{position:absolute;inset:0;width:100%;height:100%}
-.belt .wrap{position:relative;min-height:min(82vh,700px);display:flex;flex-direction:column;justify-content:center;padding-block:56px;pointer-events:none}
-.belt .wrap>*{max-width:470px}.belt a,.belt button{pointer-events:auto}
-.belt h1{font-size:clamp(2.75rem,6vw,4.75rem)}
-.belt+section{border-top:0}
-.orbit p{display:grid;gap:4px;margin-top:28px;min-height:5.6em;align-content:start}
-.orbit strong{font-size:1.75rem;font-stretch:90%;line-height:1.2;color:#ffd257}
-.orbit span{font-size:1.125rem;line-height:1.45}
-.orbit .actions{margin-top:12px}
+.awards .wrap{min-height:min(80vh,680px);padding-block:48px}
+.awards h1{font-size:clamp(2.75rem,6vw,4.75rem)}
+.award p{display:grid;gap:4px;margin-top:28px;min-height:6em;align-content:start}
+.award strong{font-size:1.75rem;font-stretch:90%;line-height:1.2;color:#74c4df}
+.award span{font-size:1.125rem;line-height:1.45}
+.award .actions{margin-top:8px}
+.deck{position:relative;height:480px;touch-action:pan-y}
+.card.shot{position:absolute;left:50%;top:50%;background:#fff;padding:8px;border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0/.55);cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .35s;will-change:transform;width:max-content}
+.card.shot:active{cursor:grabbing}
+.hero .card img{max-width:min(440px,72vw);max-height:420px;width:auto;height:auto;transform:none!important;pointer-events:none}
+.card.held{transition:none}
 .spark{position:fixed;z-index:50;width:7px;height:7px;background:#d0894f;border-radius:2px;pointer-events:none}
 
 /* Buttons fill from the point you enter */
@@ -323,7 +324,7 @@ button.btn{border:0}
 .btn:active,.filters button:active{scale:.96}
 @media (hover:hover){
  .btn:hover::before,.filters button:hover::before,.demo .reset:hover::before{width:560px}
- .btn:hover{color:#06202a}.hero .btn:not(.ghost):hover,.belt .btn:not(.ghost):hover{background:#fff}
+ .btn:hover{color:#06202a}.hero .btn:not(.ghost):hover{background:#fff}
  .solid:hover,.line:hover{--fill:var(--accent);color:var(--bg)}.solid:hover{background:var(--ink)}.line:hover{background:none}
  .filters button:hover,.filters [aria-pressed=true]:hover{--fill:var(--accent);color:var(--bg)}
  .demo .reset:not(:disabled):hover{color:#06202a}
@@ -340,7 +341,5 @@ button.btn{border:0}
 .certs .shot{position:relative;transition:transform .2s ease-out}
 .certs .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgb(255 255 255/.5),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
 @media (hover:hover){.certs .shot:hover::after{opacity:1}}
-#sensor{margin-top:40px}
-#sensor canvas{display:block;width:100%;height:230px;margin-top:16px;cursor:ew-resize;touch-action:pan-y}
-@media (max-width:860px){.belt .wrap{min-height:0;justify-content:flex-end;padding-block:calc(54vw + 24px) 44px}.belt .wrap>*{max-width:none}}
-.hero .ghost,.belt .ghost{background:#000}
+@media (max-width:860px){.awards .wrap{min-height:0;padding-bottom:44px}.deck{height:360px}.hero .card img{max-height:300px}}
+.hero .ghost{background:#000}
