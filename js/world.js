@@ -84,19 +84,21 @@ const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.widt
 const orange = mat('#ee7a1c'), black = mat('#17191b', { roughness: .55 }), rim = mat('#2c3134'), yellow = mat('#f2c81e');
 const cyl = (r, h, m, x, y, z, p = body, n = 16) => mesh(new T.CylinderGeometry(r, r, h, n), m, x, y, z, p);
 [-.8, .8].forEach(s => {
-  box(.12, .14, 2.3, steel, s, 1.06, 0); box(.1, .1, 1.5, steel, s * .72, 1.24, .1);
+  box(.12, .14, 2.3, steel, s, 1.06, 0); 
   [-1.05, 1.05].forEach(wz => { box(.1, .56, .3, steel, s, .82, wz); box(.3, .2, .42, orange, s * 1.03, 1.2, wz); });
   rod([s, 1.06, .15], [s * 1.22, 1.06, .15], .1, steel);
 });
 box(1.7, .08, .16, steel, 0, 1.06, -1.02); box(1.7, .08, .16, steel, 0, 1.06, 1.02); box(1.3, .05, 2, steel, 0, 1.0, 0);
 rod([-1.1, 1.14, .15], [1.1, 1.14, .15], .05, steel); // bar differential
-// Electric box across the deck, with the taller science box joined to its back
-box(1, .46, .46, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.26, -.07); box(1.02, .05, .47, black, 0, 1.51, -.075);
-[-.27, .27].forEach(px => box(.3, .26, .02, orange, px, 1.24, -.305)); box(.02, .24, .24, orange, -.505, 1.24, -.07);
-for (let i = 0; i < 3; i++) rod([-.51, 1.26, -.15 + i * .08], [-.68, 1.12, .02 + i * .1], .016, i % 2 ? black : steel);
-box(1, .72, .46, black, 0, 1.39, .39); // science box
-mesh(new T.SphereGeometry(.17, 16, 8, 0, 6.3, 0, 1.4), black, 0, 1.77, .39, body).scale.y = .7; cyl(.2, .04, steel, 0, 1.77, .39);
-box(.08, .44, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .3, 1.42, .63);
+// Electric box across the deck, with the larger science box joined to its back
+box(1.18, .46, .5, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.26, -.1); box(1.2, .05, .51, black, 0, 1.51, -.105);
+[-.32, .32].forEach(px => box(.36, .26, .02, orange, px, 1.24, -.355)); box(.02, .24, .26, orange, -.595, 1.24, -.1);
+for (let i = 0; i < 3; i++) rod([-.6, 1.26, -.18 + i * .08], [-.72, 1.12, 0 + i * .1], .016, i % 2 ? black : steel);
+box(1.34, .82, .78, black, 0, 1.44, .54); // science box, with the sponsors on its left and right
+const sponsors = new T.TextureLoader().load('images/logos/rover-sponsors.jpg'); sponsors.colorSpace = T.SRGBColorSpace; sponsors.anisotropy = 8;
+[-1, 1].forEach(s => { const p = mesh(new T.PlaneGeometry(.7, .727), new T.MeshStandardMaterial({ map: sponsors, roughness: .7, emissive: '#fff', emissiveMap: sponsors, emissiveIntensity: .3 }), s * .673, 1.46, .54, body); p.rotation.y = s * Math.PI / 2; p.castShadow = false; });
+mesh(new T.SphereGeometry(.19, 16, 8, 0, 6.3, 0, 1.4), black, 0, 1.87, .54, body).scale.y = .7; cyl(.23, .04, steel, 0, 1.87, .54);
+box(.08, .5, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .34, 1.46, .935);
 // Mast with radio, antennas and FPV camera
 const MX = .62, MZ = 1.08; rod([MX, 1.0, MZ], [MX, 3.6, MZ], .055, steel); rod([MX, 3.6, MZ], [MX, 4.85, MZ], .075, steel); cyl(.09, .06, steel, MX, 4.86, MZ);
 [1.35, 2.0, 2.75, 3.42].forEach(h => cyl(.08, .09, yellow, MX, h, MZ)); cyl(.11, .5, black, MX, 3.25, MZ);
@@ -192,8 +194,8 @@ const PARTS = [
   ['Robotic arm', 'Five degrees of freedom, driven by three linear actuators.', upper, [0, 1.4, -.1], 1.9, 5.2],
   ['Gripper', 'A custom linear gripper with a 3D-printed claw, moved by a ball screw.', hand, [0, -.4, 0], 2.3, 4],
   ['Turning base', 'A worm gearbox swings the whole arm through 360 degrees.', body, [0, 1.25, -.78], 2.2, 4],
-  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [-.52, 1.3, -.07], -1.75, 4],
-  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [0, 1.8, .39], -.85, 4.4],
+  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [-.6, 1.3, -.1], -1.95, 4],
+  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [-.67, 1.86, .54], -1.4, 3.7],
   ['Radio', 'A MikroTik RBMetal link for wireless control data and video.', body, [MX, 4.6, MZ], .9, 5],
   ['FPV camera', 'Live video for the driver.', fpv, [0, 0, -.2], 2.5, 3.6],
   ['Depth camera', 'An Intel RealSense D435 that maps the ground ahead in 3D.', body, [-.2, .86, -1.18], 2.9, 3.6],
