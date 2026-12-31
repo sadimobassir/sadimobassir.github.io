@@ -95,8 +95,13 @@ box(1.18, .46, .5, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.26, 
 [-.32, .32].forEach(px => box(.36, .26, .02, orange, px, 1.24, -.355)); box(.02, .24, .26, orange, -.595, 1.24, -.1);
 for (let i = 0; i < 3; i++) rod([-.6, 1.26, -.18 + i * .08], [-.72, 1.12, 0 + i * .1], .016, i % 2 ? black : steel);
 box(1.34, .82, .78, black, 0, 1.44, .54); // science box, with the sponsors on its left and right
-const sponsors = new T.TextureLoader().load('images/logos/rover-sponsors.jpg'); sponsors.colorSpace = T.SRGBColorSpace; sponsors.anisotropy = 8;
-[-1, 1].forEach(s => { const p = mesh(new T.PlaneGeometry(.7, .727), new T.MeshStandardMaterial({ map: sponsors, roughness: .7, emissive: '#fff', emissiveMap: sponsors, emissiveIntensity: .3 }), s * .673, 1.46, .54, body); p.rotation.y = s * Math.PI / 2; p.castShadow = false; });
+[[-1, 'left'], [1, 'right']].forEach(([s, side]) => {
+  const map = new T.TextureLoader().load(`images/logos/rover-${side}.jpg`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const p = mesh(new T.PlaneGeometry(.7, .727), new T.MeshStandardMaterial({ map, roughness: .7, emissive: '#fff', emissiveMap: map, emissiveIntensity: .3 }), s * .673, 1.46, .54, body); p.rotation.y = s * Math.PI / 2; p.castShadow = false;
+});
+// Flag on the front of the science box, set to one side so the arm doesn't hide it
+const bd = tex(250, 150, (g, w, h) => { g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(112, 75, 50, 0, 7); g.fill(); });
+const decal = mesh(new T.PlaneGeometry(.47, .282), new T.MeshStandardMaterial({ map: bd, emissive: '#fff', emissiveMap: bd, emissiveIntensity: .35 }), -.4, 1.695, .145, body); decal.rotation.y = Math.PI; decal.castShadow = false;
 mesh(new T.SphereGeometry(.19, 16, 8, 0, 6.3, 0, 1.4), black, 0, 1.87, .54, body).scale.y = .7; cyl(.23, .04, steel, 0, 1.87, .54);
 box(.08, .5, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .34, 1.46, .935);
 // Mast with radio, antennas and FPV camera
