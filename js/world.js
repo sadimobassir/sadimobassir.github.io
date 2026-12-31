@@ -90,13 +90,13 @@ const cyl = (r, h, m, x, y, z, p = body, n = 16) => mesh(new T.CylinderGeometry(
 });
 box(1.7, .08, .16, steel, 0, 1.06, -1.02); box(1.7, .08, .16, steel, 0, 1.06, 1.02); box(1.3, .05, 2, steel, 0, 1.0, 0);
 rod([-1.1, 1.14, .15], [1.1, 1.14, .15], .05, steel); // bar differential
-// Electric box on the left, taller science box beside it on the right
-box(.44, .46, 1, mat('#c9cfd2', { metalness: .35, roughness: .45 }), -.29, 1.26, .15); box(.47, .05, 1.03, black, -.29, 1.51, .15);
-box(.02, .26, .3, orange, -.52, 1.24, -.15); box(.02, .26, .26, orange, -.52, 1.24, .45);
-for (let i = 0; i < 3; i++) rod([-.53, 1.26, -.22 + i * .1], [-.68, 1.12, .02 + i * .12], .016, i % 2 ? black : steel);
-box(.44, .72, .74, black, .26, 1.39, .4); // science box
-mesh(new T.SphereGeometry(.17, 16, 8, 0, 6.3, 0, 1.4), black, .26, 1.77, .4, body).scale.y = .7; cyl(.2, .04, steel, .26, 1.77, .4);
-box(.08, .44, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .13, 1.42, .78);
+// Electric box across the deck, with the taller science box joined to its back
+box(1, .46, .46, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.26, -.07); box(1.02, .05, .47, black, 0, 1.51, -.075);
+[-.27, .27].forEach(px => box(.3, .26, .02, orange, px, 1.24, -.305)); box(.02, .24, .24, orange, -.505, 1.24, -.07);
+for (let i = 0; i < 3; i++) rod([-.51, 1.26, -.15 + i * .08], [-.68, 1.12, .02 + i * .1], .016, i % 2 ? black : steel);
+box(1, .72, .46, black, 0, 1.39, .39); // science box
+mesh(new T.SphereGeometry(.17, 16, 8, 0, 6.3, 0, 1.4), black, 0, 1.77, .39, body).scale.y = .7; cyl(.2, .04, steel, 0, 1.77, .39);
+box(.08, .44, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .3, 1.42, .63);
 // Mast with radio, antennas and FPV camera
 const MX = .62, MZ = 1.08; rod([MX, 1.0, MZ], [MX, 3.6, MZ], .055, steel); rod([MX, 3.6, MZ], [MX, 4.85, MZ], .075, steel); cyl(.09, .06, steel, MX, 4.86, MZ);
 [1.35, 2.0, 2.75, 3.42].forEach(h => cyl(.08, .09, yellow, MX, h, MZ)); cyl(.11, .5, black, MX, 3.25, MZ);
@@ -192,8 +192,8 @@ const PARTS = [
   ['Robotic arm', 'Five degrees of freedom, driven by three linear actuators.', upper, [0, 1.4, -.1], 1.9, 5.2],
   ['Gripper', 'A custom linear gripper with a 3D-printed claw, moved by a ball screw.', hand, [0, -.4, 0], 2.3, 4],
   ['Turning base', 'A worm gearbox swings the whole arm through 360 degrees.', body, [0, 1.25, -.78], 2.2, 4],
-  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [-.52, 1.3, .15], -1.4, 4.2],
-  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [.3, 1.75, .4], 1.1, 4.4],
+  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [-.52, 1.3, -.07], -1.75, 4],
+  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [0, 1.8, .39], -.85, 4.4],
   ['Radio', 'A MikroTik RBMetal link for wireless control data and video.', body, [MX, 4.6, MZ], .9, 5],
   ['FPV camera', 'Live video for the driver.', fpv, [0, 0, -.2], 2.5, 3.6],
   ['Depth camera', 'An Intel RealSense D435 that maps the ground ahead in 3D.', body, [-.2, .86, -1.18], 2.9, 3.6],
