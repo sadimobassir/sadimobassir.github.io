@@ -432,3 +432,4 @@ button.btn{border:0}
 .rows h3 a:hover,.rows h4 a:hover,.rows .pos a:hover{color:var(--accent);text-decoration-color:currentColor}
 /* More air in the lists */
 .rows{gap:36px}.rows h3+p,.rows .pos+p,.role h4+p{margin-top:4px}.roles{margin-top:14px}.role{padding-bottom:22px}
+.via{margin-top:14px}.via[hidden]{display:none}
