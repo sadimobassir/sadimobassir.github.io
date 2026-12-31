@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
 <article class="project" id="idcard" data-tag="ml"><div class="info"><h2>ID card recognition</h2><p class="meta">EEE 4710, 7th semester</p><p>A team project that uses computer vision and machine learning to scan a student ID card and decide whether it is valid.</p><p>The system captures the information printed on the card and cross-references it with a stored database. If the details match a student record, the card is accepted. If they don’t, it is flagged.</p><p>Reading the card is the hard part. Blur, noise and scratches all change how a character looks to a camera, so the system has to recognise it anyway, and has to say so when it can’t be sure.</p><p>Checking cards by eye is slow and easy to get wrong. An automatic check could speed up places like campus gates, libraries and exam halls.</p></div><div class="media"><div class="demo" id="idscan"><h3>Try it: scan an ID card</h3><p>Pick a card or type your own number, add some wear, then scan. Your browser reads the digits from the picture itself. It’s a small version of the idea, and the students are invented.</p><div class="idgrid"><canvas width="480" height="300" role="img" aria-label="Sample student ID card"></canvas><div><p class="dbt">Student database</p><ul class="db"></ul></div></div><div class="picks" role="group" aria-label="Choose a card"></div><div class="cells"><label class="num"><span>Number</span><input type="text" inputmode="numeric" maxlength="6" value="481207" aria-label="Six-digit card number"></label><label><span>Wear</span><input type="range" min="0" max="100" value="25"><output></output></label></div><p class="status" aria-live="polite"></p><button type="button" class="reset">Scan card</button></div></div></article>
 </div>
 </main>
-<footer><div class="wrap"><p>Md Sadi Mobassir</p><p><a href="mailto:sadimobassir73@gmail.com">sadimobassir73@gmail.com</a></p></div></footer>
+<footer><div class="wrap"><p>Md Sadi Mobassir</p></div></footer>
 <dialog id="viewer" aria-label="Image viewer"><img alt=""><p></p><div><button data-go="-1">Previous</button><button data-go="1">Next</button><button data-close>Close</button></div></dialog>
 <script src="js/main.js?v=17"></script><script src="js/ui.js?v=17"></script><script src="js/demos.js?v=17"></script>
 </body>

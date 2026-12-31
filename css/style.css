@@ -365,3 +365,4 @@ button.btn{border:0}
 .award strong{color:var(--c,#74c4df)}
 .rows p a{color:inherit;text-decoration-color:var(--line)}.rows p a:hover{color:var(--accent);text-decoration-color:currentColor}
 .logo.cads{background:#000}.logo.cads img,.logo.iutrs img{filter:none;padding:4px}
+.mail{font-size:1.1875rem;font-stretch:100%;margin-top:12px}
