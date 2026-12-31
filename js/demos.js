@@ -327,7 +327,7 @@ document.querySelectorAll('.slider').forEach(el => {
     if (t) { el.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === t)); el.querySelectorAll('.board').forEach(b => b.hidden = b.dataset.board !== t.dataset.b); }
   });
   start();
-  const get = f => fetch('boards/' + f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const get = f => fetch('boards/' + f + '?t=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject(r.status));
   get('settings.json').then(s => s.view === 'full' ? get('full.json') : null).then(d => {
     if (!d) return;
     el.innerHTML = d.html; start();
