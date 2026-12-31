@@ -422,3 +422,7 @@ button.btn{border:0}
 .role:not(:last-child)::after{content:"";position:absolute;left:5px;top:calc(.45em + 13px);bottom:calc(-.45em + 2px);width:1px;background:var(--soft);opacity:.6}
 .role h4{margin:0;font-size:1.0625rem;line-height:1.4;font-weight:600}
 @media (max-width:520px){.rows .group>.when{padding-top:0}.rows .logos .logo{grid-row:auto}.role{grid-template-columns:minmax(0,1fr)}.rows .role .when{grid-column:1}.rows .logos{grid-row:span 3}}
+/* A logo beside one role; the white Avijatrik logo is shown in red */
+.rows .role .logo{position:absolute;left:-92px;top:-4px}.role:last-child:has(.logo){min-height:76px}
+@media (max-width:520px){.rows .role .logo{left:-76px}}
+.rows .logo.avijatrik img,.info .logo.avijatrik img{filter:brightness(0) invert(14%) sepia(95%) saturate(5200%) hue-rotate(349deg) brightness(.9)}
