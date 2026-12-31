@@ -164,3 +164,15 @@ document.querySelectorAll('.shot img[src*="i.imgur.com"]').forEach(img => {
   };
   img.complete && img.naturalWidth ? trim() : img.addEventListener('load', trim, { once: true });
 });
+
+// If the browser is showing an old saved copy of this page, fetch the new one and reload once
+(async () => {
+  try {
+    const have = document.documentElement.dataset.v, page = location.pathname.split('/').pop() || 'index.html';
+    const now = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json())[page];
+    if (!now || now === have || sessionStorage.getItem('fresh-' + page) === now) return;
+    sessionStorage.setItem('fresh-' + page, now);
+    await fetch(location.pathname, { cache: 'reload' });
+    location.reload();
+  } catch {}
+})();
