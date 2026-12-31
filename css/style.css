@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .live .stops{margin-top:18px;display:grid}
 .live .stops li{grid-area:1/1;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:min(100%,500px);height:max-content}
 .live .stops .on{visibility:visible;opacity:1;transform:none}
-.stops img{width:128px;height:96px;object-fit:cover;border-radius:4px;background:#fff}
+.stops img{width:auto;height:96px;max-width:150px;object-fit:contain;border-radius:4px}
 .stops p{color:#f6e4d2;margin-top:4px;line-height:1.45}
 .controls{position:absolute;left:0;right:0;bottom:16px;display:flex;align-items:center;justify-content:center;gap:14px}
 .controls [data-hold]{width:56px;height:56px;font-size:1.5rem;border:0;border-radius:50%;background:#fff;color:#2a1512;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
@@ -189,7 +189,7 @@ figure:target .shot{outline:3px solid var(--accent)}
  .live .wrap:first-child{position:static}
  .live .stops li{grid-template-columns:auto minmax(0,1fr);min-height:130px;align-items:start}
  .live .stops li:not(:has(img)){grid-template-columns:minmax(0,1fr)}
- .stops img{width:96px;height:76px}
+ .stops img{height:80px;max-width:116px}
  #mars{height:370px;margin-top:4px}
 }
 @media (max-width:520px){
@@ -203,7 +203,7 @@ figure:target .shot{outline:3px solid var(--accent)}
 .logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;filter:drop-shadow(0 0 .6px rgb(0 0 0/.75))} /* thin edge keeps white logos visible */
 .rows li{grid-template-columns:72px minmax(0,1fr) auto;gap:4px 20px;align-items:center}
 .info .logo{margin-bottom:18px}
-.stops .logo{width:96px;height:96px}.stops .logo img{width:100%;height:100%;border-radius:0}
+.stops .logo{width:96px;height:96px}.stops .logo img{width:100%;height:100%;max-width:none;border-radius:0}
 .chips{gap:12px 20px}
 .chips li{display:inline-flex;align-items:center;gap:8px}
 .chips img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
@@ -270,9 +270,8 @@ figure:target .shot{outline:3px solid var(--accent)}
 }
 @media (max-width:520px){.stick{bottom:104px;right:16px}.world .dots button{padding:4px 5px}.start,.tip{bottom:104px}}
 
-/* OMI logo is wide, so its tiles are too */
-.rows li{grid-template-columns:104px minmax(0,1fr) auto}.rows .logo{width:104px;height:72px}
-.logo.omi img{padding:12px 10px;filter:none}
+/* OMI logo is wide, so its tile in the drive is too */
+.logo.omi img{filter:none}.stops .logo.omi img{padding:12px 10px}
 .stops .logo.omi{width:168px;height:84px}
 /* Rover parts tour */
 .pins{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -296,5 +295,5 @@ figure:target .shot{outline:3px solid var(--accent)}
 .cells .num{grid-template-columns:4.4em minmax(0,1fr)}
 .cells input[type=text]{height:44px;font:inherit;font-weight:700;letter-spacing:.12em;color:#fff;background:#1b2a33;border:1px solid #5d707c;border-radius:4px;padding:0 12px}
 @media (max-width:860px){.cvbox{grid-template-columns:minmax(0,1fr)}.cv{max-width:360px;height:440px}.stops .logo.omi{width:112px;height:64px}.stops .logo.omi img{padding:8px}}
-@media (max-width:520px){.idgrid{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:76px minmax(0,1fr)}.rows .logo{width:76px;height:60px}.logo.omi img{padding:8px 6px}.panel{gap:10px;padding:12px;bottom:14px}.panel button{width:42px;height:42px}}
+@media (max-width:520px){.idgrid{grid-template-columns:minmax(0,1fr)}.panel{gap:10px;padding:12px;bottom:14px}.panel button{width:42px;height:42px}}
 @media (min-width:861px){.world .stops li{background:rgb(20 10 8/.78);padding:12px 16px 12px 12px;border-radius:6px;width:max-content;max-width:480px}.touring .drivehead{visibility:hidden}}

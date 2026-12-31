@@ -151,17 +151,21 @@ const rings = [];
 stops.forEach((li, i) => {
   const z = stopZ(i), side = 1, x = pathX(z) + side * 5.6, y = height(x, z), g = new T.Group();
   const title = li.querySelector('h3').textContent, year = li.dataset.year, img = li.querySelector('img');
-  const isLogo = !!img?.closest('.logo'), paint = photo => tex(640, 480, (c, w, h) => {
+  const isLogo = !!img?.closest('.logo'), paint = photo => tex(860, 752, (c, w, h) => {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-    const top = photo ? 300 : 0;
-    if (photo && isLogo) { const s = Math.min((w - 100) / photo.width, 200 / photo.height); c.drawImage(photo, (w - photo.width * s) / 2, 165 - photo.height * s / 2, photo.width * s, photo.height * s); }
-    else if (photo) { const s = Math.max(w / photo.width, top / photo.height), a = w / s, b = top / s; c.drawImage(photo, (photo.width - a) / 2, (photo.height - b) * .42, a, b, 0, 0, w, top); }
-    c.fillStyle = '#0a6381'; c.font = '800 76px Archivo, Arial'; c.fillText(year, 30, top + (photo ? 78 : 120));
-    c.fillStyle = '#13202c'; c.font = `700 ${photo ? 38 : 60}px Archivo, Arial`; let line = '', ty = top + (photo ? 124 : 210);
-    title.split(' ').forEach(wd => { if (c.measureText(line + wd).width > w - 60) { c.fillText(line, 30, ty); line = ''; ty += photo ? 40 : 68; } line += wd + ' '; }); c.fillText(line, 30, ty);
+    // Always show the whole picture: tall ones sit beside the text, wide ones above it.
+    let left = 40, wide = w - 80, base = 250, big = 84;
+    if (photo) {
+      const tall = photo.height > photo.width, bw = tall ? 470 : w - (isLogo ? 160 : 40), bh = tall ? h - 40 : 500, k = Math.min(bw / photo.width, bh / photo.height), pw = photo.width * k, ph = photo.height * k;
+      c.drawImage(photo, tall ? 20 : (w - pw) / 2, 20 + (bh - ph) / 2, pw, ph);
+      if (tall) { left = pw + 50; wide = w - left - 20; base = 290; big = 46; } else { base = 620; big = 46; }
+    }
+    c.fillStyle = '#0a6381'; c.font = `800 ${photo ? 88 : 150}px Archivo, Arial`; c.fillText(year, left, base);
+    c.fillStyle = '#13202c'; c.font = `700 ${big}px Archivo, Arial`; let line = '', ty = base + big * 1.3;
+    title.split(' ').forEach(wd => { if (line && c.measureText(line + wd).width > wide) { c.fillText(line, left, ty); line = ''; ty += big * 1.12; } line += wd + ' '; }); c.fillText(line, left, ty);
   });
   const face = new T.MeshStandardMaterial({ map: paint(null), roughness: .9, emissive: '#fff', emissiveIntensity: .3 }); face.emissiveMap = face.map;
-  box(4.5, 3.4, .14, dark, 0, 3.6, 0, g); mesh(new T.PlaneGeometry(4.3, 3.2), face, 0, 3.6, .08, g).castShadow = false;
+  box(4.5, 3.96, .14, dark, 0, 3.85, 0, g); mesh(new T.PlaneGeometry(4.3, 3.76), face, 0, 3.85, .08, g).castShadow = false;
   rod([-1.6, -1, 0], [-1.6, 2, 0], .09, steel, g); rod([1.6, -1, 0], [1.6, 2, 0], .09, steel, g);
   if (img) { const p = new Image(); p.onload = () => { face.map.dispose(); face.map = face.emissiveMap = paint(p); face.needsUpdate = true; }; p.src = img.src; }
   g.position.set(x, y, z); g.rotation.y = -side * .42; scene.add(g); solid.push({ x, z, r: 2.6 });

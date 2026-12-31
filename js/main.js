@@ -144,3 +144,23 @@ if (!still && matchMedia('(hover: hover)').matches) document.querySelectorAll('.
   });
   t.addEventListener('pointerleave', () => t.style.transform = '');
 });
+
+// Some of the linked photos have a plain white strip saved into the bottom. Trim it once the photo loads.
+document.querySelectorAll('.shot img[src*="i.imgur.com"]').forEach(img => {
+  const url = img.src, link = img.closest('a');
+  const trim = () => {
+    const probe = new Image(); probe.crossOrigin = 'anonymous';
+    probe.onload = () => {
+      const W = 100, H = Math.max(50, Math.round(probe.naturalHeight / probe.naturalWidth * W)), c = document.createElement('canvas');
+      c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(probe, 0, 0, W, H);
+      let d; try { d = g.getImageData(0, 0, W, H).data; } catch { return; }
+      const white = y => { let n = 0; for (let x = 2; x < 88; x++) { const i = (y * W + x) * 4; if (Math.min(d[i], d[i + 1], d[i + 2]) > 244) n++; } return n >= 85; };
+      let end = H; while (end > 1 && white(end - 1)) end--;
+      const cut = 1 - end / H; if (cut < .03 || cut > .4) return;
+      c.width = probe.naturalWidth; c.height = Math.floor(probe.naturalHeight * (end - 1) / H); c.getContext('2d').drawImage(probe, 0, 0);
+      c.toBlob(b => { const clean = URL.createObjectURL(b); document.querySelectorAll('img').forEach(i => { if (i.src === url) i.src = clean; }); link.href = clean; }, 'image/jpeg', .92);
+    };
+    probe.src = url;
+  };
+  img.complete && img.naturalWidth ? trim() : img.addEventListener('load', trim, { once: true });
+});
