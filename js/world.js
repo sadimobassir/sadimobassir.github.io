@@ -79,47 +79,86 @@ const rover = new T.Group(), body = new T.Group(); rover.add(body); scene.add(ro
 const white = mat('#e8edf0'), dark = mat('#1b272f'), steel = mat('#8b979e', { metalness: .5, roughness: .4 }), copper = mat('#c27a40', { metalness: .4, roughness: .45 });
 const box = (w, h, d, m, x, y, z, p = body) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z, p);
 const rod = (a, b, r, m, p = body) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), o = mesh(new T.CylinderGeometry(r, r, A.distanceTo(B), 8), m, 0, 0, 0, p); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); return o; };
-box(1.7, .62, 2.3, white, 0, 1.35, 0); box(1.74, .16, 2.34, mat('#0a6381'), 0, 1.12, 0);
-box(1.9, .07, 2.5, dark, 0, 1.7, 0);
-for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j += 2) box(.84, .03, .72, mat('#1f4a73', { metalness: .6, roughness: .25 }), j * .45, 1.75, i * .78);
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const name = tex(256, 64, (g, w, h) => { g.fillStyle = '#e8edf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#13202c'; g.font = '800 44px Archivo, Arial'; g.textAlign = 'center'; g.fillText('MUSAFIR', w / 2, 48); });
-[-1, 1].forEach(s => { const p = mesh(new T.PlaneGeometry(1.3, .32), new T.MeshStandardMaterial({ map: name }), s * .856, 1.43, 0, body); p.rotation.y = s * Math.PI / 2; });
-const plate = mesh(new T.PlaneGeometry(1.2, .3), new T.MeshStandardMaterial({ map: name }), 0, 1.43, 1.156, body);
-const wheels = [], tyre = new T.CylinderGeometry(.56, .56, .42, 18).rotateZ(Math.PI / 2), lug = new T.BoxGeometry(.44, .1, .1);
-[[-1.15, -1.05], [1.15, -1.05], [-1.15, 1.05], [1.15, 1.05]].forEach(([x, z]) => {
-  const g = new T.Group(); g.position.set(x, .56, z); rover.add(g); mesh(tyre, dark, 0, 0, 0, g); mesh(new T.CylinderGeometry(.27, .27, .46, 8).rotateZ(Math.PI / 2), steel, 0, 0, 0, g);
-  for (let i = 0; i < 12; i++) { const l = mesh(lug, dark, 0, Math.cos(i * Math.PI / 6) * .57, Math.sin(i * Math.PI / 6) * .57, g); l.rotation.x = i * Math.PI / 6; }
-  wheels.push(g); rod([Math.sign(x) * .8, 1.2, z * .3], [Math.sign(x) * .95, .58, z], .07, steel);
+// Modelled on Musafir 4.0: steel frame, orange fittings, front arm, black science box, tall mast, rear sampler
+const orange = mat('#ee7a1c'), black = mat('#17191b', { roughness: .55 }), rim = mat('#2c3134'), yellow = mat('#f2c81e');
+const cyl = (r, h, m, x, y, z, p = body, n = 16) => mesh(new T.CylinderGeometry(r, r, h, n), m, x, y, z, p);
+[-.8, .8].forEach(s => {
+  box(.12, .14, 2.3, steel, s, 1.06, 0); box(.1, .1, 1.5, steel, s * .72, 1.24, .1);
+  [-1.05, 1.05].forEach(wz => { box(.1, .56, .3, steel, s, .82, wz); box(.3, .2, .42, orange, s * 1.03, 1.2, wz); });
+  rod([s, 1.06, .15], [s * 1.22, 1.06, .15], .1, steel);
 });
-const mast = new T.Group(); mast.position.set(.5, 1.72, -.8); body.add(mast);
-rod([0, 0, 0], [0, 1.25, 0], .05, steel, mast); const head = new T.Group(); head.position.y = 1.35; mast.add(head);
-box(.62, .28, .3, dark, 0, 0, 0, head); [-.17, .17].forEach(x => mesh(new T.CylinderGeometry(.08, .08, .06, 12).rotateX(Math.PI / 2), mat('#74c4df', { emissive: '#2f8fb0', emissiveIntensity: .8 }), x, 0, -.17, head));
-const arm = new T.Group(); arm.position.set(-.45, 1.45, -1.15); body.add(arm);
-rod([0, 0, 0], [0, .65, -.55], .07, copper, arm); rod([0, .65, -.55], [0, .15, -1.25], .055, copper, arm); [-.09, .09].forEach(x => rod([0, .15, -1.25], [x, -.06, -1.4], .03, steel, arm));
-rod([-.7, 1.7, 1], [-.7, 3.5, 1], .03, steel);
-const flagGeo = new T.PlaneGeometry(1.25, .75, 14, 5).translate(.625, 0, 0);
-const flag = mesh(flagGeo, new T.MeshStandardMaterial({ side: T.DoubleSide, map: tex(250, 150, (g, w, h) => { g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(112, 75, 50, 0, 7); g.fill(); }) }), -.7, 3.1, 1, body);
+box(1.7, .08, .16, steel, 0, 1.06, -1.02); box(1.7, .08, .16, steel, 0, 1.06, 1.02); box(1.3, .05, 2, steel, 0, 1.0, 0);
+rod([-1.1, 1.14, .15], [1.1, 1.14, .15], .05, steel); // bar differential
+box(1.02, .5, 1.1, mat('#c9cfd2', { metalness: .35, roughness: .45 }), 0, 1.42, .2); box(1.06, .07, 1.14, black, 0, 1.69, .2); // electric box
+[-1, 1].forEach(s => {
+  box(.03, .3, .34, orange, s * .52, 1.4, -.12); box(.03, .3, .3, orange, s * .52, 1.4, .54);
+  for (let i = 0; i < 3; i++) rod([s * .53, 1.42, -.2 + i * .1], [s * .66, 1.12, .05 + i * .14], .018, i % 2 ? black : steel);
+  const p = mesh(new T.PlaneGeometry(.58, .145), new T.MeshStandardMaterial({ map: name }), s * .455, 2.06, .6, body); p.rotation.y = s * Math.PI / 2;
+});
+const sci = mesh(new T.CylinderGeometry(.62, .62, .66, 6), black, 0, 2.05, .6, body); sci.scale.set(.82, 1, 1); // science box
+mesh(new T.SphereGeometry(.22, 16, 8, 0, 6.3, 0, 1.4), black, 0, 2.42, .6, body).scale.y = .7; cyl(.27, .05, steel, 0, 2.4, .6);
+box(.1, .5, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .23, 2.05, 1.09).rotation.y = .6;
+const plate = mesh(new T.PlaneGeometry(.9, .22), new T.MeshStandardMaterial({ map: name }), -.03, 1.43, .757, body);
+// Mast with radio, antennas and FPV camera
+const MX = .62, MZ = 1.08; rod([MX, 1.0, MZ], [MX, 3.6, MZ], .055, steel); rod([MX, 3.6, MZ], [MX, 4.85, MZ], .075, steel); cyl(.09, .06, steel, MX, 4.86, MZ);
+[1.35, 2.0, 2.75, 3.42].forEach(h => cyl(.08, .09, yellow, MX, h, MZ)); cyl(.11, .5, black, MX, 3.25, MZ);
+rod([MX - .55, 3.56, MZ], [MX + .55, 3.56, MZ], .025, steel); [-1, 1].forEach(s => { rod([MX + s * .3, 3.55, MZ], [MX + s * .62, 3.48, MZ], .045, black); rod([MX + s * .17, 3.56, MZ], [MX + s * .17, 4.35, MZ], .014, steel); });
+const fpv = new T.Group(); fpv.position.set(MX, 2.98, MZ); body.add(fpv); box(.24, .24, .2, black, 0, 0, -.12, fpv); mesh(new T.CylinderGeometry(.07, .07, .08, 14).rotateX(Math.PI / 2), mat('#74c4df', { emissive: '#2f8fb0', emissiveIntensity: .7 }), 0, 0, -.25, fpv);
+const cable = (pts, r, m, p = body) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v => new T.Vector3(...v))), 20, r, 6), m, 0, 0, 0, p);
+cable([[MX, 2.9, MZ - .1], [MX + .14, 2.5, MZ - .12], [MX - .06, 2.2, MZ - .12], [MX + .12, 1.8, MZ - .1], [MX, 1.3, MZ - .1]], .02, yellow);
+// Arm: turning base, shoulder, elbow, gripper
+cyl(.42, .1, orange, 0, 1.2, -.78, body, 28); const arm = new T.Group(); arm.position.set(0, 1.25, -.78); body.add(arm);
+cyl(.3, .06, steel, 0, .03, 0, arm, 24); box(.3, .42, .26, steel, 0, .26, 0, arm);
+const upper = new T.Group(); upper.position.set(0, .45, 0); arm.add(upper);
+const truss = (g, A, B, w, n) => { [-w, w].forEach(s => { const o = rod([s, ...A], [s, ...B], .055, steel, g); o.scale.x = .5; const o2 = rod([s, A[0], A[1] + .16], [s, B[0], B[1] + .12], .03, steel, g); for (let i = 0; i < n; i++) { const t = i / n, u = (i + 1) / n; rod([s, mix(A[0], B[0], t), mix(A[1], B[1], t)], [s, mix(A[0], B[0], u), mix(A[1] + .16, B[1] + .12, u)], .018, steel, g); } }); };
+truss(upper, [0, 0], [1.5, -.2], .13, 6); rod([0, .1, .2], [0, .85, .08], .065, steel, upper); rod([0, .8, .09], [0, 1.4, -.1], .035, black, upper);
+mesh(new T.CylinderGeometry(.1, .1, .4, 14).rotateZ(Math.PI / 2), black, 0, 1.5, -.18, upper);
+const fore = new T.Group(); fore.position.set(0, 1.5, -.2); upper.add(fore);
+truss(fore, [0, 0], [-.72, -1.12], .11, 5); rod([0, .16, -.1], [0, -.2, -.72], .065, steel, fore); rod([0, -.18, -.7], [0, -.5, -1.05], .035, black, fore); cyl(.1, .2, black, 0, .16, -.16, fore);
+const hand = new T.Group(); hand.position.set(0, -.76, -1.18); hand.rotation.x = -.5; fore.add(hand);
+rod([0, .1, .08], [0, -.12, -.05], .1, steel, hand); box(.56, .12, .3, orange, 0, -.2, -.06, hand); [-.25, .25].forEach(s => box(.07, .34, .3, orange, s, -.36, -.06, hand)); box(.5, .06, .1, steel, 0, -.34, -.06, hand);
+const claws = [-1, 1].map(s => { const c = new T.Group(); hand.add(c); box(.07, .34, .16, orange, s * .1, -.6, -.06, c); box(.05, .1, .14, black, s * .07, -.74, -.06, c); return [c, s]; });
+cable([[.16, 0, 0], [.2, -.5, -.55], [.2, -1.25, -.85], [.14, -1.3, -1.1], [.1, -.8, -1.2]], .035, black, fore);
+// Depth and tracking cameras under the arm
+[[.86, .52], [.72, .4]].forEach(([h, wd]) => { box(wd, .1, .1, black, 0, h, -1.12); [-.15, 0, .15].forEach(cx => mesh(new T.CylinderGeometry(.03, .03, .02, 10).rotateX(Math.PI / 2), mat('#5a7f92', { roughness: .2 }), cx, h, -1.18, body)); }); box(.12, .2, .06, steel, 0, .92, -1.06);
+// Deep sampling module at the back
+box(.24, .1, .5, steel, -.1, 1.06, 1.35); const drill = new T.Group(); drill.position.set(-.1, 0, 1.82); body.add(drill);
+[[-.32, -.16], [.32, -.16], [-.32, .16], [.32, .16]].forEach(([a, c]) => { cyl(.03, 1.45, steel, a, 1.0, c, drill, 10); cyl(.05, .14, copper, a, 1.42, c, drill, 10); }); [.38, .78, 1.6].forEach(h => box(.8, .05, .46, steel, 0, h, 0, drill));
+const bit = new T.Group(); drill.add(bit); cyl(.045, 1.5, black, 0, 1.15, 0, bit, 10); box(.2, .22, .2, steel, 0, 1.95, 0, bit); mesh(new T.ConeGeometry(.08, .26, 10).rotateX(Math.PI), steel, 0, .32, 0, bit);
+// Knobbly wheels
+const wheels = [], tyre = new T.CylinderGeometry(.53, .53, .42, 28).rotateZ(Math.PI / 2), lug = new T.BoxGeometry(.12, .09, .1);
+[[-1.15, -1.05], [1.15, -1.05], [-1.15, 1.05], [1.15, 1.05]].forEach(([wx, wz]) => {
+  const g = new T.Group(), s = Math.sign(wx); g.position.set(wx, .57, wz); rover.add(g); mesh(tyre, black, 0, 0, 0, g);
+  const lugs = new T.InstancedMesh(lug, black, 54), o = new T.Object3D(); for (let i = 0; i < 54; i++) { const t = (Math.floor(i / 3) + (i % 3 === 1 ? .5 : 0)) * Math.PI / 9; o.position.set((i % 3 - 1) * .145, Math.cos(t) * .54, Math.sin(t) * .54); o.rotation.x = t; o.updateMatrix(); lugs.setMatrixAt(i, o.matrix); } lugs.castShadow = true; g.add(lugs);
+  mesh(new T.CylinderGeometry(.33, .33, .44, 20).rotateZ(Math.PI / 2), rim, 0, 0, 0, g); mesh(new T.CylinderGeometry(.2, .2, .48, 16).rotateZ(Math.PI / 2), steel, 0, 0, 0, g);
+  for (let i = 0; i < 5; i++) { const t = i * Math.PI * .4; rod([0, Math.cos(t) * .13, Math.sin(t) * .13], [s * .38, Math.cos(t) * .13, Math.sin(t) * .13], .018, steel, g); }
+  wheels.push(g);
+});
+const flagGeo = new T.PlaneGeometry(1.15, .69, 14, 5).translate(.575, 0, 0);
+const flag = mesh(flagGeo, new T.MeshStandardMaterial({ side: T.DoubleSide, map: tex(250, 150, (g, w, h) => { g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(112, 75, 50, 0, 7); g.fill(); }) }), MX, 4.3, MZ + .07, body);
 flag.rotation.y = -Math.PI / 2;
-const lamps = [-.55, .55].map(x => { const l = new T.SpotLight('#fff2d8', 0, 60, .5, .6, 1.1); l.position.set(x, 1.5, -1.2); l.target.position.set(x * 1.6, 0, -13); body.add(l, l.target); mesh(new T.SphereGeometry(.09, 8, 8), new T.MeshBasicMaterial({ color: '#fff6e3' }), x, 1.4, -1.17, body); return l; });
+const lamps = [-.55, .55].map(x => { const l = new T.SpotLight('#fff2d8', 0, 60, .5, .6, 1.1); l.position.set(x, 1.25, -1.15); l.target.position.set(x * 1.6, 0, -13); body.add(l, l.target); mesh(new T.SphereGeometry(.09, 8, 8), new T.MeshBasicMaterial({ color: '#fff6e3' }), x, 1.2, -1.12, body); return l; });
 
 // Signs with the milestone photos
 const rings = [];
 stops.forEach((li, i) => {
-  const z = stopZ(i), side = i % 2 ? -1 : 1, x = pathX(z) + side * 5.6, y = height(x, z), g = new T.Group();
+  const z = stopZ(i), side = 1, x = pathX(z) + side * 5.6, y = height(x, z), g = new T.Group();
   const title = li.querySelector('h3').textContent, year = li.dataset.year, img = li.querySelector('img');
-  const paint = photo => tex(640, 480, (c, w, h) => {
+  const isLogo = !!img?.closest('.logo'), paint = photo => tex(640, 480, (c, w, h) => {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
     const top = photo ? 300 : 0;
-    if (photo) { const s = Math.max(w / photo.width, top / photo.height), a = w / s, b = top / s; c.drawImage(photo, (photo.width - a) / 2, (photo.height - b) * .42, a, b, 0, 0, w, top); }
+    if (photo && isLogo) { const s = Math.min((w - 100) / photo.width, 200 / photo.height); c.drawImage(photo, (w - photo.width * s) / 2, 165 - photo.height * s / 2, photo.width * s, photo.height * s); }
+    else if (photo) { const s = Math.max(w / photo.width, top / photo.height), a = w / s, b = top / s; c.drawImage(photo, (photo.width - a) / 2, (photo.height - b) * .42, a, b, 0, 0, w, top); }
     c.fillStyle = '#0a6381'; c.font = '800 76px Archivo, Arial'; c.fillText(year, 30, top + (photo ? 78 : 120));
     c.fillStyle = '#13202c'; c.font = `700 ${photo ? 38 : 60}px Archivo, Arial`; let line = '', ty = top + (photo ? 124 : 210);
     title.split(' ').forEach(wd => { if (c.measureText(line + wd).width > w - 60) { c.fillText(line, 30, ty); line = ''; ty += photo ? 40 : 68; } line += wd + ' '; }); c.fillText(line, 30, ty);
   });
-  const face = new T.MeshStandardMaterial({ map: paint(null), roughness: .9, emissive: '#fff', emissiveIntensity: .12 }); face.emissiveMap = face.map;
+  const face = new T.MeshStandardMaterial({ map: paint(null), roughness: .9, emissive: '#fff', emissiveIntensity: .3 }); face.emissiveMap = face.map;
   box(4.5, 3.4, .14, dark, 0, 3.6, 0, g); mesh(new T.PlaneGeometry(4.3, 3.2), face, 0, 3.6, .08, g).castShadow = false;
   rod([-1.6, -1, 0], [-1.6, 2, 0], .09, steel, g); rod([1.6, -1, 0], [1.6, 2, 0], .09, steel, g);
-  if (img && !img.closest('.logo')) { const p = new Image(); p.onload = () => { face.map.dispose(); face.map = face.emissiveMap = paint(p); face.needsUpdate = true; }; p.src = img.src; }
+  if (img) { const p = new Image(); p.onload = () => { face.map.dispose(); face.map = face.emissiveMap = paint(p); face.needsUpdate = true; }; p.src = img.src; }
   g.position.set(x, y, z); g.rotation.y = -side * .42; scene.add(g); solid.push({ x, z, r: 2.6 });
   const rx = pathX(z + 7), ring = new T.Mesh(new T.RingGeometry(2.3, 2.7, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd9a8', transparent: true, opacity: .8, depthWrite: false }));
   const rp = ring.geometry.attributes.position; for (let j = 0; j < rp.count; j++) rp.setY(j, height(rx + rp.getX(j), z + 7 + rp.getZ(j)) - height(rx, z + 7));
@@ -149,6 +188,43 @@ const start = el('button', 'start', 'Start driving'), tip = el('p', 'tip', touch
 const stick = el('div', 'stick'), knob = el('i', '', '', stick); stick.hidden = true; stick.setAttribute('aria-hidden', 'true');
 stops.forEach((li, i) => { const b = el('button', '', li.dataset.year, dots); b.setAttribute('aria-label', `Drive to ${li.dataset.year}: ${li.querySelector('h3').textContent}`); b.onclick = () => { begin(false); auto = i; }; });
 
+// Tour of the rover's parts: [name, text, object, offset, camera angle, distance]
+const PARTS = [
+  ['Robotic arm', 'Five degrees of freedom, driven by three linear actuators.', upper, [0, 1.4, -.1], 1.9, 5.2],
+  ['Gripper', 'A custom linear gripper with a 3D-printed claw, moved by a ball screw.', hand, [0, -.4, 0], 2.3, 4],
+  ['Turning base', 'A worm gearbox swings the whole arm through 360 degrees.', body, [0, 1.25, -.78], 2.2, 4],
+  ['Electric box', 'The electrical hub. It powers and controls every module on the rover.', body, [.5, 1.42, .2], 1.5, 4.2],
+  ['Science box', 'Carries sensors for environmental data, life detection and sample analysis.', body, [0, 2.3, .6], 1.2, 4.6],
+  ['Radio', 'A MikroTik RBMetal link for wireless control data and video.', body, [MX, 4.6, MZ], .9, 5],
+  ['FPV camera', 'Live video for the driver.', fpv, [0, 0, -.2], 2.5, 3.6],
+  ['Depth camera', 'An Intel RealSense D435 that maps the ground ahead in 3D.', body, [-.2, .86, -1.18], 2.9, 3.6],
+  ['Tracking camera', 'An Intel RealSense T265 that maps the surroundings and follows the rover’s position.', body, [.15, .72, -1.18], 2.6, 3.6],
+  ['Bar differential', 'Works with the rocker suspension as the wheels ride over uneven ground.', body, [.95, 1.12, .15], 1.4, 4],
+  ['Chassis', 'Stainless steel, built for heavy loads.', body, [.8, 1.06, -.55], 1.8, 4.6],
+  ['Wheels', 'Four custom wheels with 3D-printed rims for a steadier ride.', rover, [1.4, .57, -1.05], 1.8, 4],
+  ['Deep sampler', 'Moves straight down to place tools and collect samples.', drill, [0, 1.2, .2], .35, 4.4]
+];
+let part = -1; const pv = new T.Vector3(), partPos = p => p[2].localToWorld(pv.set(...p[3]));
+const partBtn = el('button', '', 'Rover parts'); hud.insertBefore(partBtn, nightBtn); partBtn.setAttribute('aria-pressed', 'false');
+const pins = el('div', 'pins'), panel = el('div', 'panel'); pins.hidden = panel.hidden = true;
+const pPrev = el('button', '', '←', panel), pText = el('div', '', '', panel), pNext = el('button', '', '→', panel);
+pPrev.setAttribute('aria-label', 'Previous part'); pNext.setAttribute('aria-label', 'Next part'); pText.setAttribute('aria-live', 'polite');
+const pName = el('strong', '', '', pText), pInfo = el('p', '', '', pText), pNote = el('small', '', 'Modelled on Musafir 4.0, Project Altair’s rover for IRC 2027.', pText);
+PARTS.forEach((p, i) => { const b = el('button', '', '', pins); b.setAttribute('aria-label', p[0]); b.title = p[0]; b.onclick = () => showPart(i); });
+function showPart(i) {
+  part = (i + PARTS.length) % PARTS.length; look = lift = 0;
+  pName.textContent = `${PARTS[part][0]} (${part + 1} of ${PARTS.length})`; pInfo.textContent = PARTS[part][1];
+  [...pins.children].forEach((b, n) => n === part ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+}
+function tour(on) {
+  partBtn.textContent = on ? 'Close parts' : 'Rover parts'; partBtn.setAttribute('aria-pressed', on);
+  pins.hidden = panel.hidden = !on; dots.hidden = on; section.classList.toggle('touring', on);
+  if (on) { auto = null; speed = 0; active = false; keys.clear(); start.hidden = stick.hidden = tip.hidden = true; showPart(0); }
+  else { part = -1; look = lift = 0; start.hidden = false; }
+}
+partBtn.onclick = () => tour(part < 0); pPrev.onclick = () => showPart(part - 1); pNext.onclick = () => showPart(part + 1);
+addEventListener('keydown', ev => { if (part < 0 || !visible) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (d) { ev.preventDefault(); showPart(part + d); } if (ev.key === 'Escape') tour(false); });
+
 let x = 0, z = 6, yaw = 0, speed = 0, auto = null, active = false, begun = false, current = -1, got = 0;
 let night = 0, nightOn = false, look = 0, lift = 0, dragging = null, visible = false, running = false, last = 0, clock = 0, joy = { x: 0, y: 0 };
 const keys = new Set(), camPos = new T.Vector3(), camAim = new T.Vector3(); let snap = true;
@@ -159,7 +235,7 @@ function begin(manual) {
   if (touch) stick.hidden = false;
   if (manual) { tip.hidden = false; setTimeout(() => tip.hidden = true, 6000); }
 }
-function stop() { active = false; keys.clear(); joy = { x: 0, y: 0 }; if (auto === null) { start.hidden = false; start.textContent = 'Keep driving'; stick.hidden = true; } }
+function stop() { if (part >= 0) return; active = false; keys.clear(); joy = { x: 0, y: 0 }; if (auto === null) { start.hidden = false; start.textContent = 'Keep driving'; stick.hidden = true; } }
 start.onclick = () => begin(true);
 nightBtn.onclick = () => { nightOn = !nightOn; nightBtn.textContent = nightOn ? 'Day' : 'Night'; nightBtn.setAttribute('aria-pressed', nightOn); };
 const MAP = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
@@ -221,7 +297,8 @@ function pose(dt) {
   rover.rotation.set(mix(rover.rotation.x, Math.atan2(hf - hb, 2.1), k), yaw, mix(rover.rotation.z, Math.atan2(hr - hl, 2.2), k));
   body.position.y = Math.sin(clock * 19) * .018 * clamp(Math.abs(speed) / 6, 0, 1);
   wheels.forEach(w => w.rotation.x -= speed * dt / .56);
-  head.rotation.y = Math.sin(clock * .6) * .5; arm.rotation.x = Math.sin(clock * .8) * .08;
+  fpv.rotation.y = Math.sin(clock * .6) * .6; arm.rotation.y = Math.sin(clock * .45) * .28; upper.rotation.x = Math.sin(clock * .5) * .06; fore.rotation.x = Math.sin(clock * .7 + 1) * .1;
+  claws.forEach(([c, s]) => c.position.x = s * (.05 + Math.sin(clock * 1.4) * .05)); bit.position.y = .1 + Math.sin(clock * .9) * .1;
   const fp = flagGeo.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getX(i) * 5 - clock * 7) * .11 * fp.getX(i)); fp.needsUpdate = true;
   if (Math.abs(speed) > 3 && Math.random() < dt * 34) { const p = puffs[puff++ % puffs.length], a = Math.random() < .5 ? -1.1 : 1.1; p.position.set(B[0] + c * a, hb + .2, B[1] - s * a); p.scale.setScalar(.5); p.material.opacity = .4; p.visible = true; }
   puffs.forEach(p => { if (p.visible) { p.scale.addScalar(dt * 1.6); p.position.y += dt * .7; p.material.opacity -= dt * .4; if (p.material.opacity <= 0) p.visible = false; } });
@@ -229,9 +306,11 @@ function pose(dt) {
 
 function view(dt) {
   if (begun && !dragging && Math.abs(speed) > 2) { look *= Math.exp(-dt * 1.3); lift *= Math.exp(-dt * 1.3); }
-  const a = (begun ? yaw : yaw + .75 + Math.sin(clock * .16) * .5) + look, dist = begun ? (small ? 11.5 : 10) : (small ? 11 : 9), up = (begun ? 4.6 : 3.1) + lift;
-  const want = new T.Vector3(x + Math.sin(a) * dist, 0, z + Math.cos(a) * dist); want.y = Math.max(rover.position.y + up, height(want.x, want.z) + 1.2);
-  const aim = new T.Vector3(x - Math.sin(a) * 3, rover.position.y + (begun ? 1.7 : .9), z - Math.cos(a) * 3), k = snap ? 1 : 1 - Math.exp(-dt * 4.2);
+  let a = (begun ? yaw : yaw + 1.75 + Math.sin(clock * .16) * .45) + look, dist = begun ? (small ? 12.5 : 11) : (small ? 12 : 9.6), up = (begun ? 5 : 3.1) + lift;
+  let focus = null; if (part >= 0) { const p = PARTS[part]; focus = partPos(p).clone(); a = yaw + p[4] + look; dist = p[5] * (small ? 1.35 : 1); up = focus.y - rover.position.y + .9 + lift; }
+  const want = new T.Vector3((focus ? focus.x : x) + Math.sin(a) * dist, 0, (focus ? focus.z : z) + Math.cos(a) * dist); want.y = Math.max(rover.position.y + up, height(want.x, want.z) + 1.2);
+  const aim = focus ? focus.clone().setY(focus.y - .45) : new T.Vector3(x - Math.sin(a) * 3, rover.position.y + (begun ? 2 : 1.3), z - Math.cos(a) * 3), k = snap ? 1 : 1 - Math.exp(-dt * 4.2);
+  if (!begun && !focus && !small) { aim.x -= Math.cos(a) * 1.5; aim.z += Math.sin(a) * 1.5; } // keep the rover clear of the info card
   camPos.lerp(want, k); camAim.lerp(aim, snap ? 1 : 1 - Math.exp(-dt * 7)); snap = false;
   camera.position.copy(camPos); camera.lookAt(camAim); sky.position.set(camPos.x, 0, camPos.z);
   night = mix(night, nightOn ? 1 : 0, 1 - Math.exp(-dt * 2.2));
@@ -246,9 +325,13 @@ function size() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = w < h ? 62 : 50; camera.updateProjectionMatrix();
 }
+function mark() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, top = canvas.offsetTop;
+  PARTS.forEach((p, i) => { const v = partPos(p).project(camera), b = pins.children[i]; b.style.display = v.z < 1 && Math.abs(v.x) < .97 && Math.abs(v.y) < .95 ? '' : 'none'; b.style.transform = `translate(${(v.x + 1) / 2 * w}px,${top + (1 - v.y) / 2 * h}px)`; });
+}
 function frame(t) {
   if (!running) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; clock += dt;
-  drive(dt); pose(dt); view(dt); renderer.render(scene, camera); requestAnimationFrame(frame);
+  drive(dt); pose(dt); view(dt); renderer.render(scene, camera); if (part >= 0) mark(); requestAnimationFrame(frame);
 }
 function wake() { const go = visible && !document.hidden; if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } if (!go) { running = false; keys.clear(); } }
 new ResizeObserver(size).observe(canvas);

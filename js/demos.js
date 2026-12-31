@@ -177,3 +177,66 @@ document.querySelectorAll('.slider').forEach(el => {
   });
   place();
 })();
+
+// ID card scanner. Reads six digits by comparing each patch of the card's pixels with a clean picture of every digit.
+(() => {
+  const el = document.getElementById('idscan'), cv = el.querySelector('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
+  const num = el.querySelector('input[type=text]'), wear = el.querySelector('input[type=range]'), out = el.querySelector('.status'), go = el.querySelector('.reset');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DB = [['481207', 'Ayesha Rahman'], ['481219', 'Rafi Ahmed'], ['481236', 'Nusrat Jahan'], ['481254', 'Tanvir Hasan']];
+  const CARDS = [['481207', 'Ayesha'], ['481236', 'Nusrat'], ['739015', 'Not on record']];
+  const X = 190, Y = 196, CW = 38, CH = 56, FONT = '700 48px Arial, Helvetica, sans-serif';
+  const list = el.querySelector('.db'), picks = el.querySelector('.picks');
+  list.innerHTML = DB.map(([id, n]) => `<li data-id="${id}"><span>${id}</span> ${n}</li>`).join('');
+  CARDS.forEach(([id, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { num.value = id; reset(); }; picks.append(b); });
+
+  const digit = (g, ch, x, y) => { g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#13202c'; g.fillText(ch, x + CW / 2, y + CH / 2 + 2); };
+  const grey = (g, x, y) => { const d = g.getImageData(x, y, CW, CH).data, a = new Float32Array(CW * CH); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3; return a; };
+  const score = (a, b) => { let ma = 0, mb = 0, n = a.length, s = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; for (let i = 0; i < n; i++) { const p = a[i] - ma, q = b[i] - mb; s += p * q; sa += p * p; sb += q * q; } return s / Math.sqrt(sa * sb || 1); };
+  const clean = [...'0123456789'].map(ch => { const t = document.createElement('canvas'); t.width = CW; t.height = CH; const g = t.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f7f9fa'; g.fillRect(0, 0, CW, CH); digit(g, ch, 0, 0); return grey(g, 0, 0); });
+
+  let snap = null, run = 0;
+  function card() {
+    const id = num.value.replace(/\D/g, '').slice(0, 6), rec = DB.find(d => d[0] === id), w = wear.value / 100;
+    c.globalAlpha = 1; c.fillStyle = '#f7f9fa'; c.fillRect(0, 0, 480, 300);
+    c.fillStyle = '#0a6381'; c.fillRect(0, 0, 480, 62); c.fillStyle = '#fff'; c.font = '700 26px Arial, Helvetica, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('Sample Student ID', 24, 32);
+    c.fillStyle = '#d5dfe4'; c.fillRect(24, 86, 134, 166); c.fillStyle = '#7f97a3'; c.beginPath(); c.arc(91, 146, 32, 0, 7); c.fill(); c.beginPath(); c.ellipse(91, 252, 56, 62, 0, Math.PI, 0); c.fill();
+    c.fillStyle = '#54636d'; c.font = '400 18px Arial, Helvetica, sans-serif'; c.fillText('Name', X + 4, 98); c.fillText('Card number', X + 4, 172);
+    c.fillStyle = '#13202c'; c.font = '700 25px Arial, Helvetica, sans-serif'; c.fillText(rec ? rec[1] : 'Sample Student', X + 4, 128);
+    [...id].forEach((ch, i) => digit(c, ch, X + i * CW, Y));
+    if (w) {
+      const k = 1 / (1 + w * 7), t = document.createElement('canvas'); t.width = 480 * k; t.height = 300 * k; const g = t.getContext('2d');
+      g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, t.width, t.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(t, 0, 0, 480, 300);
+      c.strokeStyle = '#fff'; for (let i = 0; i < w * 16; i++) { c.lineWidth = 1 + Math.random() * 3 * w; c.globalAlpha = .75; c.beginPath(); const y = Math.random() * 300; c.moveTo(Math.random() * 400, y); c.lineTo(Math.random() * 480, y + Math.random() * 120 - 60); c.stroke(); } c.globalAlpha = 1;
+      const im = c.getImageData(0, 0, 480, 300), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 330 * w; d[i] += n; d[i + 1] += n; d[i + 2] += n; } c.putImageData(im, 0, 0);
+    }
+    snap = c.getImageData(0, 0, 480, 300);
+  }
+  function reset() {
+    run++; go.disabled = false; el.classList.remove('good', 'no'); wear.nextElementSibling.value = wear.value + '%';
+    list.querySelectorAll('li').forEach(l => l.classList.remove('hit')); out.className = 'status'; out.textContent = 'Ready to scan.'; card();
+  }
+  function read() {
+    c.putImageData(snap, 0, 0);
+    return Array.from({ length: 6 }, (_, i) => { const p = grey(c, X + i * CW, Y), all = clean.map(t => score(p, t)); const best = Math.max(...all); return { d: all.indexOf(best), p: best, gap: best - [...all].sort((a, b) => b - a)[1] }; });
+  }
+  function finish(got) {
+    const sure = got.every(g => g.p > .34 && g.gap > .035), id = got.map(g => g.d).join(''), rec = DB.find(d => d[0] === id), pct = Math.round(got.reduce((s, g) => s + g.p, 0) / 6 * 100);
+    c.lineWidth = 3; c.font = '700 20px Arial, Helvetica, sans-serif'; c.textAlign = 'center';
+    got.forEach((g, i) => { const ok = g.p > .34 && g.gap > .035; c.strokeStyle = ok ? '#12915a' : '#d9402c'; c.strokeRect(X + i * CW + 1.5, Y, CW - 3, CH); c.fillStyle = c.strokeStyle; c.fillText(ok ? g.d : '?', X + i * CW + CW / 2, Y + CH + 18); });
+    go.disabled = false; out.classList.toggle('off', !sure || !rec);
+    if (!sure) out.textContent = `Can’t read this card clearly (${pct}% match). Try less wear or scan again.`;
+    else if (rec) { out.textContent = `Valid. Read ${id} with a ${pct}% match, which belongs to ${rec[1]}.`; list.querySelector(`[data-id="${id}"]`).classList.add('hit'); }
+    else out.textContent = `Not valid. Read ${id} with a ${pct}% match, but no student has that number.`;
+  }
+  go.addEventListener('click', () => {
+    if (num.value.length !== 6) { out.classList.add('off'); out.textContent = 'Enter all six digits first.'; return; }
+    reset(); const me = run, got = read(); if (calm) return finish(got);
+    go.disabled = true; out.textContent = 'Scanning…'; const t0 = performance.now();
+    requestAnimationFrame(function f(t) {
+      if (me !== run) return; const p = Math.max(0, t - t0) / 1100; c.putImageData(snap, 0, 0); if (p >= 1) return finish(got);
+      c.fillStyle = 'rgb(18 190 120/.18)'; c.fillRect(0, 0, 480, p * 300); c.fillStyle = '#12be78'; c.fillRect(0, p * 300 - 2, 480, 4); requestAnimationFrame(f);
+    });
+  });
+  num.addEventListener('input', () => { num.value = num.value.replace(/\D/g, ''); reset(); }); wear.addEventListener('input', reset); reset();
+})();
