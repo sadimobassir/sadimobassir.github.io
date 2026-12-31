@@ -99,11 +99,10 @@ box(1.34, .82, .78, black, 0, 1.44, .54); // science box, with the sponsors on i
   const map = new T.TextureLoader().load(`images/logos/rover-${side}.jpg`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
   const p = mesh(new T.PlaneGeometry(.7, .727), new T.MeshStandardMaterial({ map, roughness: .7, emissive: '#fff', emissiveMap: map, emissiveIntensity: .3 }), s * .673, 1.46, .54, body); p.rotation.y = s * Math.PI / 2; p.castShadow = false;
 });
-// Flag on the front of the science box, set to one side so the arm doesn't hide it
-const bd = tex(250, 150, (g, w, h) => { g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(112, 75, 50, 0, 7); g.fill(); });
-const decal = mesh(new T.PlaneGeometry(.47, .282), new T.MeshStandardMaterial({ map: bd, emissive: '#fff', emissiveMap: bd, emissiveIntensity: .35 }), -.4, 1.695, .145, body); decal.rotation.y = Math.PI; decal.castShadow = false;
+// Flag across the full back of the science box
+const bd = tex(1000, 600, (g, w, h) => { g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(450, 300, 200, 0, 7); g.fill(); });
+mesh(new T.PlaneGeometry(1.3, .78), new T.MeshStandardMaterial({ map: bd, emissive: '#fff', emissiveMap: bd, emissiveIntensity: .3 }), 0, 1.44, .934, body).castShadow = false;
 mesh(new T.SphereGeometry(.19, 16, 8, 0, 6.3, 0, 1.4), black, 0, 1.87, .54, body).scale.y = .7; cyl(.23, .04, steel, 0, 1.87, .54);
-box(.08, .5, .02, mat('#6fe0a0', { emissive: '#2b9a5c', emissiveIntensity: .5 }), .34, 1.46, .935);
 // Mast with radio, antennas and FPV camera
 const MX = .62, MZ = 1.08; rod([MX, 1.0, MZ], [MX, 3.6, MZ], .055, steel); rod([MX, 3.6, MZ], [MX, 4.85, MZ], .075, steel); cyl(.09, .06, steel, MX, 4.86, MZ);
 [1.35, 2.0, 2.75, 3.42].forEach(h => cyl(.08, .09, yellow, MX, h, MZ)); cyl(.11, .5, black, MX, 3.25, MZ);
