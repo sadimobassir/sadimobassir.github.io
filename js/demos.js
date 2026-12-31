@@ -265,6 +265,41 @@ document.querySelectorAll('.slider').forEach(el => {
   el.querySelector('.picks').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (!b) return; el.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); pack(+b.dataset.n); });
   bal.addEventListener('click', () => { setBal(bal.getAttribute('aria-pressed') !== 'true'); draw(); });
   document.getElementById('rst').addEventListener('click', () => { soc.value = 62; load.value = 20; pack(cells.length); });
+  el.state = () => { const amps = trip ? 0 : +load.value, v = cells.map(c => 3.02 + soc.value / 100 * 1.2 - amps * .0012 + c); return { v, amps, temp, trip, soc: +soc.value, on: bal.getAttribute('aria-pressed') === 'true' }; };
+  el.balance = () => { setBal(true); draw(); };
   el.addEventListener('input', draw); pack(16);
   new IntersectionObserver(([en]) => { clearInterval(timer); if (en.isIntersecting) timer = setInterval(tick, 250); }).observe(el);
+})();
+
+// AI agent concept: scripted replies built from the simulated dashboard readings
+(() => {
+  const dash = document.getElementById('dash'), el = document.getElementById('agent'), log = el.querySelector('.log'), form = el.querySelector('form'), box = form.querySelector('input'), sub = el.querySelector('.bar span');
+  const add = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; log.append(p); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight; return p; };
+  function reply(q) {
+    const s = dash.state(), hi = Math.max(...s.v), lo = Math.min(...s.v), gap = Math.round((hi - lo) * 1000), weak = s.v.indexOf(lo) + 1, t = q.toLowerCase(), has = r => r.test(t);
+    const fault = s.trip ? `The output is off because the pack got too hot. It is at ${s.temp.toFixed(0)} °C and will switch back on at 45 °C.` : hi > 4.2 ? `Yes. Cell ${s.v.indexOf(hi) + 1} is at ${hi.toFixed(2)} V, above the 4.20 V limit, so charging is stopped.` : lo < 3 ? `Yes. Cell ${weak} is at ${lo.toFixed(2)} V, below the 3.00 V limit, so discharging is stopped.` : '';
+    if (has(/balanc/)) return s.on ? `Balancing is already on. The cell difference is ${gap} mV.` : { text: `The cell difference is ${gap} mV. Should I turn on balancing?`, act: true };
+    if (has(/weak|lowest|which cell|worst|highest|strong/)) return `Cell ${weak} is the lowest at ${lo.toFixed(3)} V. The highest is cell ${s.v.indexOf(hi) + 1} at ${hi.toFixed(3)} V, a difference of ${gap} mV.`;
+    if (has(/fault|error|problem|wrong|safe|protect|alarm|why/)) return fault || 'No faults. Voltage and temperature are within their limits.';
+    if (has(/temp|hot|heat|cool|warm/)) return `The pack is at ${s.temp.toFixed(0)} °C with a ${s.amps} A load. The output switches off above 65 °C.`;
+    if (has(/volt|current|amp|load/)) return `The pack is at ${s.v.reduce((a, b) => a + b, 0).toFixed(1)} V and supplying ${s.amps} A.`;
+    if (has(/battery|charge|soc|status|health|how is|percent|full/)) return `Charge is ${s.soc}%, the temperature is ${s.temp.toFixed(0)} °C and the cell difference is ${gap} mV. ${fault || 'There are no faults.'}`;
+    return 'This preview can answer questions about charge, voltage, temperature, cells, faults and balancing.';
+  }
+  function ask(q) {
+    add('me', q); const p = add('bot', '…');
+    setTimeout(() => {
+      const a = reply(q); p.textContent = a.text || a;
+      if (a.act) {
+        const row = document.createElement('div'); row.className = 'ok';
+        [['Approve', true], ['Cancel', false]].forEach(([n, yes]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { row.remove(); if (yes) dash.balance(); add('bot', yes ? 'Balancing is on. Watch the cell difference fall in the dashboard.' : 'Okay, nothing was changed.'); box.focus({ preventScroll: true }); }; row.append(b); });
+        log.append(row);
+      }
+      log.scrollTop = log.scrollHeight;
+    }, 450);
+  }
+  el.querySelector('.asks').addEventListener('click', e => { if (e.target.matches('button')) ask(e.target.textContent); });
+  form.addEventListener('submit', e => { e.preventDefault(); const q = box.value.trim(); if (q) { box.value = ''; ask(q); } });
+  const top = () => { sub.textContent = dash.state().v.length + 'S pack, simulated'; }; top(); dash.addEventListener('click', top);
+  add('bot', 'Hi. Ask me about this battery, or tap a question below.');
 })();
