@@ -5,7 +5,7 @@
   try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch {}
   if (!gl || matchMedia('(prefers-reduced-motion: reduce)').matches) return flat();
   document.getElementById('drive').classList.add('live', 'world');
-  import('./world.js?v=14').catch(err => {
+  import('./world.js?v=15').catch(err => {
     console.warn('3D drive unavailable', err);
     const s = document.getElementById('drive'), old = document.getElementById('mars');
     s.classList.remove('world'); s.querySelectorAll('.hud,.start,.tip,.stick').forEach(n => n.remove()); s.querySelector('.dots').replaceChildren();

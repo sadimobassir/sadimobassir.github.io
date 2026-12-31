@@ -175,8 +175,11 @@ stops.forEach((li, i) => {
 });
 
 // Samples to collect
+const clear = (x, z) => Math.abs(x) < 52 && solid.every(s => Math.hypot(x - s.x, z - s.z) > s.r + 2);
 const TOTAL = 10, gems = Array.from({ length: TOTAL }, (_, i) => {
-  const z = 2 + (LAST + 4) * (i + .45) / TOTAL, x = pathX(z) + (i % 2 ? 1 : -1) * (6.5 + rand() * 9);
+  const z = 2 + (LAST + 4) * (i + .45) / TOTAL; let x = pathX(z) + (i % 2 ? 1 : -1) * (6.5 + rand() * 9);
+  // Never leave a sample inside or against a rock or sign: slide it sideways to the nearest open ground
+  for (let d = 0, x0 = x; !clear(x, z) && d < 40; d++) x = x0 + (d % 2 ? 1 : -1) * (Math.floor(d / 2) + 1) * .5;
   const g = mesh(new T.OctahedronGeometry(.55), mat('#74e0ff', { emissive: '#27b4dd', emissiveIntensity: 1.3, roughness: .2 }), x, 0, z); g.userData.y = height(x, z) + 1.1; return g;
 });
 
